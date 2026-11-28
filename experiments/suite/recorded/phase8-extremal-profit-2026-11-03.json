@@ -1,0 +1,14 @@
+{
+  "passed": true,
+  "counts": {
+    "cases": 1242,
+    "oracle_vertices": 379112,
+    "unreachable_DK": 989,
+    "K_greater_than_N": 479,
+    "peak_grid_holes": 13,
+    "max_graph_vertices": 47,
+    "dag_checks": 2990,
+    "constructed_witnesses": 2990,
+    "oracle_witnesses": 2990
+  }
+}

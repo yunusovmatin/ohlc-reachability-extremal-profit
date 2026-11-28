@@ -1,0 +1,31 @@
+{
+  "passed": true,
+  "counts": {
+    "tick_graph_vertices": 72548,
+    "rounded_executions": 50,
+    "rounded_prefix_membership_checks": 126,
+    "cash_changed": 14,
+    "empty_DK_cases": 5,
+    "extremal_witnesses_replayed": 86,
+    "algorithm_cases": 24,
+    "cases": 25
+  },
+  "guard_counts": {
+    "peak_roundings": 1446,
+    "satisfied_fixed_guards": 15042,
+    "strict_constant_guards": 5900,
+    "sign_and_high_classifications": 2892,
+    "max_updates": 1446,
+    "variable_equalities": 1446,
+    "variable_orders": 11898,
+    "first_stop_disjunctions": 576,
+    "no_stop_guards": 862,
+    "final_active_guards": 444,
+    "new_stop_guards": 232,
+    "inherited_above_high": 676,
+    "G_below_E": 1,
+    "d_equals_1_inherited_above_H_impossible": 405,
+    "G_equals_H_above_high_peak_rejected": 1,
+    "outside_global_range_rejected": 1
+  }
+}

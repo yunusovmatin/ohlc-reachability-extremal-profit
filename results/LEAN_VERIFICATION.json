@@ -1,0 +1,108 @@
+{
+  "status": "PASS",
+  "version": "Lean (version 4.24.0, x86_64-w64-windows-gnu, commit 797c613eb9b6d4ec95db23e3e00af9ac6657f24b, Release)",
+  "module_count": 686,
+  "dependency_packages": 0,
+  "commands": [
+    "lake clean",
+    "lake --no-cache --no-ansi build ReleaseAudit",
+    "lake env lean -s 131072 ReleaseAudit.lean"
+  ],
+  "clean_exit": 0,
+  "clean_exit_evidence": "Build launched only after the guarded clean returned zero.",
+  "build_exit": 0,
+  "audit_exit": 0,
+  "axiom_roots": 17,
+  "transitive_axiom_union": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "selected_root_axioms": {
+    "Ohlc.lemma_9_1": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Ohlc.Weighted.lemma_9_2": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Ohlc.Bridge.corrected_bridge": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Ohlc.Total.final_arithmetic_root": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Ohlc.Bit.actual_matrix_stages": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Ohlc.WitnessFinish.complete_construction_root": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Ohlc.WitnessFinish.constructed_physical": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Ohlc.WitnessCertificate.serialized_codec_root": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Ohlc.Gate5.complete_stored_guarded_root": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Ohlc.Gate5.accepted_attaining_execution": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Ohlc.Final93.actual_handoff": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Ohlc.Final93.composed_values_and_recorded_bounds": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Ohlc.Bridge.Regression.mandatory_regression": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Ohlc.WitnessVerifier.physical_truncation_changes_acceptance": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Ohlc.WitnessVerifier.forged_empty_read_cost": [
+      "propext",
+      "Quot.sound"
+    ],
+    "Ohlc.CompleteVerifier.preserved_truncation": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Ohlc.Bit.noncandidate_gain_is_not_input_bounded": [
+      "propext",
+      "Quot.sound"
+    ]
+  },
+  "frozen_Lean_source_archive_sha256": "e9301b88ecc223f70a3d497c214649bb4517018f53c187281d3df87fba7965f8",
+  "scope": "Kernel check and transitive logical axioms for the included declarations. No end-to-end operational refinement or new mathematical proof."
+}

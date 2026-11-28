@@ -1,0 +1,15 @@
+lean/.lake/
+**/__pycache__/
+*.pyc
+*.olean
+*.ilean
+*.aux
+*.log
+*.out
+*.blg
+*.synctex.gz
+/numerical-replay.json
+.env
+.env.*
+.DS_Store
+Thumbs.db

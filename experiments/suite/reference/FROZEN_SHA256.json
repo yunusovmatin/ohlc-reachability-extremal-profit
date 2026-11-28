@@ -1,0 +1,11 @@
+{
+  "arbitrary-candle-2026-11-02/VERIFICATION.json": "5a82cb66c22336b3d3ef8c03bf6363c3458719d8cd46a264bd11641cfbcc0cbe",
+  "arbitrary-candle-2026-11-02/verify_phase3.py": "2e1e0066339a05319b47eff9879062bc0dcce2460133913d467a2ff6c6746fe0",
+  "novelty-audit-2026-10-29/two-candle-test/validate.py": "8ae83b89578bbcab4df7fff35fbf97550e9f4e40bed6abbf52cda4d4a8877375",
+  "phase6-1-hardness-2026-11-02/VERIFICATION.json": "e321abac09da08acaead2a443eaff254a68b6d6e13fa87aba49f26a9c19ba08b",
+  "phase6-1-hardness-2026-11-02/verify.py": "81c70e532b8b1c123ba72ff549608fad1530031073324b9c7a2683bfadf821c2",
+  "phase6-2-binary-k-2026-11-02/VERIFICATION.json": "887de449e245864a3e39e3623628086c191c367d09b10d4dbe6e6a5125e081d4",
+  "phase6-2-binary-k-2026-11-02/verify.py": "1e3877970bc849b47164b39a8b36bd7b62d9c6a977c92e413eed77cfd9cbe521",
+  "phase6-multi-entry-2026-11-02/VERIFICATION.json": "5117fe9ad465fdc8521f7037ff825780f8beda4152c1e5214e46f87433957684",
+  "phase6-multi-entry-2026-11-02/verify.py": "03b402c72fdddddf69180603e088ea7aeba6f4562006d11b4658cd3e7d42f93b"
+}

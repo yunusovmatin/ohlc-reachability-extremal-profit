@@ -1,0 +1,138 @@
+{
+  "status": "PASS",
+  "rectangles_hardness_counted": {
+    "legacy_counts": {
+      "cases": 10717,
+      "graph_states": 633963,
+      "prefix_comparisons": 36276,
+      "terminal_tuples_including_prefixes": 46544,
+      "symbolic_witness_checks": 51960,
+      "oracle_witness_checks": 46544,
+      "fixed_d_prefix_comparisons": 30296,
+      "fixed_d_witness_checks": 43752
+    },
+    "phase6_counts": {
+      "cases": 10396,
+      "graph_states": 235037,
+      "prefix_sets": 28896,
+      "terminal_tuples_including_prefixes": 45463,
+      "piece_specific_witnesses": 90589
+    },
+    "phase61_tests": {
+      "family_cases": 448,
+      "graph_states": 358776,
+      "complete_terminal_states": 6316,
+      "membership_checks": 7392,
+      "count_witnesses": 3898,
+      "oracle_witnesses": 6316,
+      "source_reduction_instances": 972,
+      "source_count_vectors": 251622,
+      "general_cases": 544,
+      "general_witnesses": 1964,
+      "max_normalised_legs": 19
+    },
+    "phase62_tests": {
+      "instances": 327,
+      "instances_K_greater_than_N": 234,
+      "oracle_vertices": 256388,
+      "prefix_comparisons": 620,
+      "terminal_states_compared": 12804,
+      "local_certificates_checked": 25473,
+      "full_certificates_checked": 12804,
+      "expanded_witness_pairs_checked": 2618,
+      "max_instructions_per_candle": 13,
+      "pool_identities_checked": 30150,
+      "translation_cases": 12
+    },
+    "consolidation_regressions": {
+      "final_active_high_below_entry_rejected": true,
+      "absorb": true,
+      "wait_below": true,
+      "entry_no_stop": true,
+      "active_survival": true,
+      "touch_at_close_excludes_active_survivor": true,
+      "quota_exhausting_loss_block_rejected": true
+    }
+  },
+  "extrema": {
+    "passed": true,
+    "counts": {
+      "cases": 1242,
+      "oracle_vertices": 379112,
+      "unreachable_DK": 989,
+      "K_greater_than_N": 479,
+      "peak_grid_holes": 13,
+      "max_graph_vertices": 47,
+      "dag_checks": 2990,
+      "constructed_witnesses": 2990,
+      "oracle_witnesses": 2990
+    }
+  },
+  "rounding": {
+    "passed": true,
+    "counts": {
+      "tick_graph_vertices": 72548,
+      "rounded_executions": 50,
+      "rounded_prefix_membership_checks": 126,
+      "cash_changed": 14,
+      "empty_DK_cases": 5,
+      "extremal_witnesses_replayed": 86,
+      "algorithm_cases": 24,
+      "cases": 25
+    },
+    "guard_counts": {
+      "peak_roundings": 1446,
+      "satisfied_fixed_guards": 15042,
+      "strict_constant_guards": 5900,
+      "sign_and_high_classifications": 2892,
+      "max_updates": 1446,
+      "variable_equalities": 1446,
+      "variable_orders": 11898,
+      "first_stop_disjunctions": 576,
+      "no_stop_guards": 862,
+      "final_active_guards": 444,
+      "new_stop_guards": 232,
+      "inherited_above_high": 676,
+      "G_below_E": 1,
+      "d_equals_1_inherited_above_H_impossible": 405,
+      "G_equals_H_above_high_peak_rejected": 1,
+      "outside_global_range_rejected": 1
+    }
+  },
+  "direct_tick_hardness": {
+    "status": "PASS",
+    "full_support_family_cases": 364,
+    "checked_extrema_cases": 364,
+    "enumerated_support_values": 1580,
+    "edge_case_coverage": {
+      "single_candle": 84,
+      "quota_gt_bars": 168,
+      "low_equals_open": 24
+    },
+    "full_radix_to_tick_reductions": 79,
+    "satisfiable_reductions": 59,
+    "unsatisfiable_reductions": 20,
+    "cache_statistics": {
+      "hits": 5,
+      "misses": 438,
+      "maxsize": null,
+      "currsize": 438
+    },
+    "scope": "Finite falsification only. All ticks were simulated on small instances; no optimisation graph, rounding, or old checker was imported."
+  },
+  "admissibility": {
+    "status": "PASS",
+    "price_grid": [
+      -2,
+      2
+    ],
+    "total": 625,
+    "admissible": 105,
+    "inadmissible": 520,
+    "flat": 5,
+    "weak_only": 120,
+    "weak_only_open_above_high": 85,
+    "weak_only_close_below_low": 85,
+    "mismatches": 0
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "pages": 32,
+  "numbered_results": {
+    "lem:invariants": "2.1",
+    "thm:local": "3.1",
+    "thm:global": "4.1",
+    "thm:legs": "4.2",
+    "lem:embedding": "5.1",
+    "thm:lower": "5.2",
+    "thm:separation": "5.3",
+    "lem:sourcehard": "6.1",
+    "thm:hard": "6.2",
+    "lem:average": "7.1",
+    "thm:cert": "7.2",
+    "thm:npcomplete": "7.3",
+    "prop:encoding": "8.1",
+    "lem:rounding": "9.1",
+    "lem:optgraph": "9.2",
+    "thm:extrema": "9.3"
+  },
+  "body_from_abstract_through_disclosure_unchanged": true,
+  "optimization_and_bib_byte_identical": true,
+  "citation_keys": 20,
+  "embedded_font_faces": 20,
+  "undefined_or_duplicate_references": 0,
+  "overfull_boxes": 0,
+  "replacement_or_missing_glyphs": 0,
+  "focus_pages": [
+    1,
+    4,
+    24,
+    25,
+    29,
+    31,
+    32
+  ],
+  "metadata_placeholders_only": true,
+  "embedded_attachments": 0
+}

@@ -1,0 +1,546 @@
+\section{Polynomial-time extremal profit for binary quota}\label{sec:opt}
+The complete support may have many disconnected pieces and exact-value
+membership is NP-complete. We now compute only its two endpoints for each
+objective in \cref{eq:objectives}. Realised cash is an additive observer:
+it does not affect orders. That fact permits an optimisation-specific
+normalisation which deliberately does not preserve every attainable profit.
+
+\subsection{One global critical set and simultaneous rounding}
+Put $G_\star=\max_iH_i$. If $G_\star<E$, there is no entry: both marked
+extrema are zero and $\D_K$ is unreachable. Otherwise let
+$\mathcal P=\{O_i,H_i,L_i,C_i:1\le i\le N\}$ and define
+\begin{equation}\label{eq:critical}
+ S=\left(\{E,E+d-1,E+d\}\ \cup\
+ \bigcup_{p\in\mathcal P}
+ \{p-1,p,p+1,p+d-1,p+d,p+d+1\}\right)\cap[E,G_\star].
+\end{equation}
+There are at most $24N+3$ elements. For integer $x\in[E,G_\star]$ put
+\[
+ \rho_-(x)=\max\{s\in S:s\le x\},\qquad
+ \rho_+(x)=\min\{s\in S:s\ge x\}.
+\]
+Both exist because $E,G_\star\in S$. Prices themselves are not rounded.
+
+\begin{lemma}[Global critical-peak normalisation]\label{lem:rounding}
+For every valid instance, every admissible execution $\pi$, and each fixed
+$\sigma\in\{-,+\}$, there exists an admissible execution $\pi^\sigma$ with
+the following properties at every boundary $i=0,\ldots,N$.
+Its mode and entry count equal those of $\pi$, and an active peak $h_i$
+becomes exactly $\rho_\sigma(h_i)$. Ordered entries and exits have the same
+trade indices and candle allocation. If $M_t$ is the $t$th stopped peak
+and $m_i$ exits have occurred through boundary $i$, then
+\begin{equation}\label{eq:roundedcash}
+ M_t^\sigma=\rho_\sigma(M_t),\qquad
+ R_i^\sigma=\sum_{t=1}^{m_i}\bigl(\rho_\sigma(M_t)-E-d\bigr).
+\end{equation}
+Every exit retains its losing/non-losing classification and every quota
+decision is unchanged. Consequently $R_i^-\le R_i\le R_i^+$, with the same
+inequalities for terminal marked profit. The assertion includes every
+terminal $\A_j,\W_j,\D_j$, in particular $\D_K$. For $G_\star<E$ take
+$\pi^\sigma=\pi$; there are no peak arguments to round.
+\end{lemma}
+\begin{proof}
+All trade peaks and active boundary peaks lie in $[E,G_\star]$.
+Each map is nondecreasing and fixes $S$. It preserves a satisfied
+non-strict order or equality between peak variables, and a satisfied bound
+against any retained critical constant. A constant clipped outside this
+range has trivial comparisons with all peaks. Strict integer threshold
+guards use their adjacent bounds, as detailed in \cref{tab:roundguards}.
+This is preservation of satisfied guards, not of every false predicate.
+Strict order between two variables may collapse to equality.
+
+For $H\ge E$, fixed $H\in S$ gives
+\begin{equation}\label{eq:roundmax}
+ \rho_\sigma(\max(h,H))=\max(\rho_\sigma(h),H).
+\end{equation}
+For $H<E$ both maxima equal their peak argument, so the identity still
+holds without evaluating $\rho_\sigma(H)$. If an inherited $h>H$ exists,
+floor rounding cannot send it to $H$. For $H\ge E$, integrality gives
+$E\le H+1\le h\le G_\star$, so $H+1$ is retained. For $H<E$, retained
+$E$ already lies above $H$. Ceiling is at least $h$. This includes
+$H+1=E$ and $H+1=G_\star$; if $H=G_\star$ no feasible $h>H$ exists.
+Visiting the price $H$ therefore need not make the running peak equal $H$.
+
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.38\textwidth}>{\raggedright\arraybackslash}p{0.56\textwidth}@{}}
+\caption{Both floor and ceiling preserve the following local guards.
+All price constants and count/mode tags remain fixed.}\label{tab:roundguards}\\
+\toprule Guard or update & Preservation argument\\\midrule\endfirsthead
+\toprule Guard or update & Preservation argument (continued)\\\midrule\endhead
+Incoming $h\ge\max(E,O)$, $O>h-d$ &
+Fixed lower bounds $E,O$ and upper bound $O+d-1$.\\[4pt]
+No-stop $L>h-d$, $C>\max(h,H)-d$ &
+Use $h\le L+d-1$, $\max(h,H)\le C+d-1$ and \eqref{eq:roundmax}.\\[4pt]
+First stop $f\ge h$, $f\ge L+d$,
+$f=h$ or $f\le H$ &
+Monotonicity, a fixed lower bound, and preservation of the selected
+equality or upper-bound disjunct. $f>h$ need not remain strict.\\[4pt]
+New stopped peak $\max(E,L+d)\le M\le H$ &
+Fixed bounds. This domain is empty when $H<E$.\\[4pt]
+Losing $M<E+d$; non-losing $M\ge E+d$ &
+The adjacent bounds $E+d-1$ and $E+d$ are explicit in the raw set.
+Zero exit gain stays non-losing.\\[4pt]
+High supplied by first incoming trade: $f\ge H$ &
+Fixed lower bound; for inherited $f>H$ use the price visit to $H$ without
+revisiting $f$. New stopped trades instead require $M=H$.\\[4pt]
+New stopped or final active high: $M=H$ or $h'=H$ &
+Equality to retained $H$, whenever a new trade is possible.
+Absence $M<H$ uses retained $H-1$.\\[4pt]
+Final active $H\ge E$ and
+$\max(E,C)\le h'\le\min(H,C+d-1)$ &
+Fixed-price condition and fixed lower/upper bounds; close stays strictly
+above the stop.\\[4pt]
+Shared active boundary peak; flat dummy peak &
+The same scalar is mapped with the same global map on both sides.
+No map is applied to flat dummy $0$.\\[4pt]
+Mode, count, cash and valuation &
+Mode/count guards are unchanged. Cash is recomputed by
+\eqref{eq:roundedcash}, not independently rounded or fixed.
+The active valuation term $C_N-E$ is unchanged.\\\bottomrule
+\end{longtable}
+
+For completeness we give the local walks used in the induction. Let
+$a_{\mathrm{stop}}=\max(E,L+d)$ and $\delta=E+d$. For an incoming active peak $h$ the
+first stopped peak satisfies exactly
+\begin{equation}\label{eq:firstpointopt}
+ f\ge h,\quad f\ge L+d,\quad (f=h\ \lor\ f\le H).
+\end{equation}
+For a waiting source it satisfies $a_{\mathrm{stop}}\le f\le H$; every later new stopped
+peak satisfies the same new-trade domain. Necessity follows because the
+stop is at least $L$, peaks cannot decrease, and a new peak is attained
+at a price at most $H$. Active no-stop survival requires
+$h\le L+d-1$, $\max(h,H)\le C+d-1$, outputting $\max(h,H)$.
+Waiting with $H<E$ stays waiting; with $H\ge E$ it enters and can survive
+without a stop exactly when $C>H-d$, at peak $H$.
+
+These conditions are sufficient. No-stop walks use $O,L,H,C$. A waiting
+source's first stop uses $O,L,E,f,f-d,L$. An active source uses
+$O,H,f-d,L$ if $f\ge H$, and $O,f,f-d,L$ otherwise.
+For $f>H$, \eqref{eq:firstpointopt} forces $f=h$ and
+$f-d<O\le H<f$: the inherited peak is not visited in this candle.
+For $f\le H$, $O\le h\le f$ makes the ascent safe.
+Every stop is in range: $f-d\ge L$, and either $f-d<O\le H$ for an
+inherited peak or $f-d<f\le H$. Each later new trade follows
+$L,E,M,M-d,L$. After a losing stop the descent to $L$ stays below $E$;
+after disable it is unrestricted.
+
+Append $C$ for waiting, $E,h',C$ for a new active close, or $H,C$ for
+disabled. A live positive-stop continuation with $H\ge E$ has a high
+supplier: the first incoming trade with $f\ge H$, a new stopped trade with
+$M=H$, or the final active trade with $h'=H$. Each condition survives.
+When $H<E$, an incoming active trade has $h-d<O\le H<E$; it may
+survive or have one inherited losing stop, with no new entry. If it stops,
+move the price high before that stop using $O,H,h-d,L$; the output waits
+or disables at its quota. Thus even a high originally visited while waiting
+after the stop can be reassigned safely. Disabled tails supply the high freely.
+The low has been visited, and all waypoints lie in the candle. These
+are the pointwise constructions underlying \cref{thm:local}, applied to
+one execution, not to independently selected cash/peak coordinates.
+
+Now fix $\pi$ and one $\sigma$ for the entire horizon. Write its stopped
+peaks in candle $i$ as $M_{i,1},\ldots,M_{i,q_i}$. Inductively assume the
+constructed prefix through $i-1$ is admissible and has the original
+mode/count, peak $\rho_\sigma(h_{i-1})$ when active, and cash equal to
+\eqref{eq:roundedcash}. The base prefix is $\W_0,R=0$.
+If already disabled, use $O_i,L_i,H_i,C_i$ without events. If $q_i=0$,
+the no-stop case and \eqref{eq:roundmax} give exactly the asserted output
+peak; mandatory entry occurs in both executions or neither, and cash
+has zero increment.
+
+If $q_i>0$, replace its stopped peaks in their original order by
+$\rho_\sigma(M_{i,k})$, keep the already attained incoming rounded peak,
+and prescribe outgoing $\rho_\sigma(h_i)$ when active. All local guards
+and one available high assignment survive, so use the displayed local walks.
+From incoming $\W_j$, the closed trade indices are $j+1,\ldots,j+q_i$;
+from $\A_j$, they are $j,\ldots,j+q_i-1$. A final active suffix enters
+at one beyond the last closed index. These formulas give exactly the
+original outgoing entry count. Exit signs are unchanged, so every rearm
+or disable decision is unchanged, and no quota is exhausted before an
+entry that originally occurred. The cash increment is
+$\sum_k(\rho_\sigma(M_{i,k})-\delta)$, establishing
+\eqref{eq:roundedcash} at $i$.
+
+Each local walk starts at $O_i=C_{i-1}$ in the \emph{actual full state}
+of the constructed prefix. Concatenate without reprocessing that endpoint.
+This proves the induction at every boundary, including the correlation
+between the changed cash and rounded peak. Cash is an observer, not an
+order guard. Finally each closed gain is monotone in its peak and the
+marked term is independent of the peak. This proves all inequalities and
+preserves conditioning on $\D_K$.
+\end{proof}
+
+Each attained minimum can now be rounded down, and each maximum up.
+A strictly improved value would contradict optimality, so every extremum
+has a witness whose boundary and stopped peaks lie in $S$. The rounded
+executions are genuine paths, hence this restriction introduces no false
+extremal value. It is not an exact-support abstraction. For example,
+$E=d=100$, $K=1$, $B=(0,150,0,150)$ gives $S=\{100,101,149,150\}$.
+The feasible profit $-98$ uses waypoints $0,100,102,2,150$ but cannot
+use only these stopped peaks. Both endpoints remain represented.
+
+\subsection{A weighted graph with unit closed-trade resource}
+Let $p_0=O_1$ and $p_i=C_i$. At boundary $i$ retain a waiting control
+vertex $\bar W_i$ if $p_i<E$, and $\bar A_{i,h}$ for each $h\in S$ with
+$h\ge\max(E,p_i)$ and $h\le p_i+d-1$. Counts and cash are not vertices.
+For candle $i$ retain two vertices $Q_{i,z}$, $z\in\{0,1\}$, representing
+waiting at $L_i$ after at least one losing stop in that candle, with its
+low supplied and its high not yet supplied/supplied. Add terminal vertices
+$T_{\rm live},T_+,T_-$, the last two distinguishing a non-losing final exit
+from a losing quota exit. The source is $\bar W_0$.
+
+Each edge carries a resource increment $a\in\{0,1\}$ and a weight $w$.
+Physical resource counts \emph{closed trades}, and each stop with peak $M$
+has weight $M-\delta$. The following is the complete edge table; all
+peak choices are in $S$, and $a_{\mathrm{stop}}=\max(E,L_i+d)$.
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.28\textwidth}>{\raggedright\arraybackslash}p{0.66\textwidth}@{}}
+\caption{Critical-peak weighted graph. Here $B_i=(O,H,L,C)$.
+Every choice denotes a separate edge before parallel-edge optimisation.}
+\label{tab:weightedgraph}\\
+\toprule Edge & Guard and labels $(a,w)$\\\midrule\endfirsthead
+\toprule Edge & Guard and labels $(a,w)$ (continued)\\\midrule\endhead
+Boundary $i-1$ to $i$, no stop &
+Exactly the point no-stop cases in the rounding proof; $(0,0)$.\\[4pt]
+Boundary to $Q_{i,z}$ &
+First stopped $f$ satisfies \eqref{eq:firstpointopt} for an active source,
+or $a_{\mathrm{stop}}\le f\le H$ for waiting; $f\le\delta-1$.
+$z=1$ iff $f\ge H$ for active, or $f=H$ for waiting.
+Labels $(1,f-\delta)$.\\[4pt]
+Boundary to $T_+$ or $T_-$ &
+The same first-stop domain, unrestricted in sign.
+Choose $T_+$ iff $f\ge\delta$, otherwise $T_-$;
+labels $(1,f-\delta)$.\\[4pt]
+$Q_{i,z}$ to $Q_{i,z\lor(M=H)}$ &
+$a_{\mathrm{stop}}\le M\le H$, $M\le\delta-1$;
+labels $(1,M-\delta)$.\\[4pt]
+$Q_{i,z}$ to $T_+$ or $T_-$ &
+$a_{\mathrm{stop}}\le M\le H$, unrestricted in sign.
+Choose $T_+$ iff $M\ge\delta$, otherwise $T_-$;
+labels $(1,M-\delta)$.\\[4pt]
+$Q_{i,1}$ to $\bar W_i$ &
+$C<E$; labels $(0,0)$.\\[4pt]
+$Q_{i,z}$ to $\bar A_{i,h'}$ &
+$H\ge E$, $\max(E,C)\le h'\le\min(H,C+d-1)$,
+and $z=1$ or $h'=H$; labels $(0,0)$.\\[4pt]
+Final boundary to $T_{\rm live}$ &
+Labels $(0,C_N-E)$ from active, $(0,0)$ from waiting.
+This is marking, not a fill or liquidation.\\\bottomrule
+\end{longtable}
+Terminal disable vertices abbreviate traversing all remaining candles
+while disabled and have no physical outgoing edges.
+
+\begin{lemma}[Critical graph and quota acceptance]\label{lem:optgraph}
+The graph has $V=O(N^2)$ vertices, $O(N^3)$ edges and an acyclic
+resource-zero subgraph. Subject to \cref{tab:acceptance}, its source-to-terminal
+walks have admissible witnesses and their extrema equal the corresponding
+controller extrema.
+\end{lemma}
+\begin{proof}
+For a source walk use the rounding proof's first-stop prefix, repeated
+$L,E,M,M-d,L$ cycles and the prescribed finish. A reachable $Q_{i,z}$
+has $L\le f-d<E$ from its first incoming loss, so its waiting interpretation
+is valid. If $L\ge E$, no such first-loss edge is possible; any retained
+$Q$ vertices there are unreachable. Boundary-zero active vertices are
+likewise unreachable from $\bar W_0$. The high flag certifies the required
+visit, using price $H$ without resetting a larger inherited peak.
+Boundary edges join at the same actual peak. A disabled tail supplies
+any remaining high/low freely. The weight sum is realised profit plus
+the terminal mark exactly when that edge is used.
+
+For the count conditions let $c$ denote completed trades. While live,
+all exits lost, waiting has $c$ entries and active has $c+1$, so $c\le K-1$.
+At disable the number of entries equals $c$: a last losing exit requires
+$c=K$, a last non-losing exit permits $1\le c\le K$.
+Before a final disabling exit, every proper prefix has at most $c-1$
+completed trades. Therefore the terminal count constraint also ensures
+every earlier entry is below quota; a walk cannot hide an exhausted-quota
+re-entry. These give exactly \cref{tab:acceptance}.
+
+Conversely an execution normalised by \cref{lem:rounding} supplies all
+the graph's peak choices. Follow its no-stop edge or first stop, each
+subsequent stop, and its closing edge. Whenever the first trade can
+supply $H$, selecting $z=1$ is constructible even if the original walk
+visited $H$ later. Otherwise a later peak $H$ or final active peak $H$
+supplies it. Thus a graph witness has the same objective and counts.
+Combining this inclusion with constructive soundness proves equality
+of extrema, including empty conditional support.
+
+With $s=|S|\le24N+3$, there are at most
+$(N+1)(s+1)+2N+3$ vertices. Enumerating incoming $h$ and first $f$
+uses $O(Ns^2)$ edges; all other choices fit that bound. Remove resource-one
+edges: the remaining edges advance across candles or from a post-loss
+vertex to its closing boundary, then possibly a terminal. They are acyclic.
+\end{proof}
+
+\begin{table}[H]\centering
+\caption{Exact terminal acceptance. $c$ counts physical completed trades.}
+\label{tab:acceptance}
+\begin{tabular}{@{}lll@{}}\toprule
+Objective component & Terminal & Required count\\\midrule
+Marked, live & $T_{\rm live}$ & $c\le K-1$\\
+Marked, last exit non-losing & $T_+$ & $1\le c\le K$\\
+Marked, last exit losing & $T_-$ & $c=K$\\
+Conditional $\D_K$ realised, non-losing last exit & $T_+$ & $c=K$\\
+Conditional $\D_K$ realised, losing last exit & $T_-$ & $c=K$\\\bottomrule
+\end{tabular}
+\end{table}
+For a budget $c\le T$, add an artificial self-loop of resource one and
+weight zero \emph{only at that component's terminal}. It pads by $T-c$;
+it executes no price move or trade and is discarded from physical witnesses.
+Do not add it to conditional $\D_K$ or the losing-disable component.
+This converts each budget to exact resource $T$, including $T=K-1=0$.
+
+\subsection{Tropical powers and the indexed cost model}\label{sec:optcost}
+\begin{theorem}[Exact extremal profit in polynomial time]\label{thm:extrema}
+For an admissible instance of \cref{sec:model} with unrestricted binary
+$K$, a deterministic algorithm computes the marked extrema $F^-,F^+$
+and the realised extrema $P_K^-,P_K^+$ conditional on $\D_K$, or reports
+that $\D_K$ is unreachable. Put
+\[
+ A=N+1,\qquad \kappa=\lceil\log_2(K+1)\rceil,\qquad
+ \Lambda=b+\kappa+\lceil\log_2 A\rceil,
+\]
+where $b$ bounds the signed input widths of the prices, $E$ and $d$.
+The algorithm uses $O(A^6\kappa)$ arithmetic operations and
+$O(A^6\kappa\Lambda^2)$ bit operations in the indexed RAM specified in
+\cref{sec:model}. It can produce a shared witness description for each
+finite optimum within the same bounds. The descriptions together use $O(V^2\kappa)$ nodes and
+$O(V^2\kappa\Lambda)$ bits, where $V=O(A^2)$ is the order of the critical
+graph of \cref{lem:optgraph}. A deterministic verifier, taking time
+polynomial in the supplied binary lengths, checks compressed witnesses
+for attainment, independently recomputes the numerical optima, and
+compares the reported values with those optima. It checks conditional
+unreachability by recomputing absence for both exact-$K$ targets.
+\end{theorem}
+\begin{proof}
+\medskip\noindent\textbf{Exact-resource evaluation.}\enspace
+For each of the five component problems in \cref{tab:acceptance} include
+its padding loop exactly when it has a budget rather than an equality
+constraint. Write $s,t$ for the indexed source and the selected target.
+Let $Z_{uv}$ be the minimum weight of a resource-zero walk, including the
+empty walk, and let $U_{uv}$ be the minimum weight of one resource-one
+edge. Both use the tag $+\infty$ for absence. Parallel edges may be
+minimised because the endpoints and resource agree, and a finite minimum
+has a legal attaining edge. The resource-zero graph is acyclic, including
+after padding, which has resource one. Its finite zero optima are attained.
+Define
+\[
+ (X\otimes Y)_{uv}=\min_x(X_{ux}+Y_{xv}),\qquad
+ B=Z\otimes U\otimes Z.
+\]
+A sum with an absent operand has the absence tag. For $T\ge1$,
+\begin{equation}\label{eq:tropical}
+ (B^{\otimes T})_{st}
+ =\min\{w(\gamma):\gamma:s\to t,\ \operatorname{res}(\gamma)=T\}.
+\end{equation}
+Split a walk at its $T$ unit edges. Between these edges are zero-resource
+segments. Conversely, concatenate attaining zero segments and unit
+edges from finite cells. Since concatenation and the empty walk give
+$Z\otimes Z=Z$, the repeated factors represent exactly the required
+decompositions for optimisation. At $T=0$ use $Z$, which includes all
+feasible zero walks. This is weighted-path algebra
+\citep[Sections~3 and 6]{Mohri09}. Negative losing cycles use positive
+resource, so they do not create an unbounded optimisation at a fixed
+resource.
+
+For each component run minimum evaluation for each of the two signs of
+the edge gains. In the reversed-sign query undo the sign of a finite
+answer to obtain a maximum. An absent answer remains absent, interpreted
+as $-\infty$ when taking a maximum. Aggregate the three marked components
+and the two conditional components separately. Conditional absence holds
+exactly when both exact-$K$ targets are absent. Marked support is nonempty.
+By \cref{lem:optgraph,lem:rounding} the finite answers are attained in
+the specified controller, and they bound the corresponding full physical
+supports.
+
+\medskip\noindent\textbf{Uniform construction and arithmetic work.}\enspace
+Scan the binary fields to obtain the input widths, $G_\star$, and arrays
+of candles and boundary prices. Form and clip the $O(A)$ critical
+occurrences in \eqref{eq:critical} and remove duplicates by equality
+scans, in $O(A^2)$ scalar operations. When $G_\star<E$ the critical set
+is empty and the same graph can use its waiting boundary vertices to
+produce witnesses for marked profit zero. Enumerate boundary and post-loss
+vertex records and the three terminals in a fixed order using the guards
+in \cref{lem:optgraph}. At most $O(A^2)$ records are generated. Testing
+validity and deduplicating by comparisons with previously kept records
+costs $O(A^4)$ operations. Indices are the positions in this retained
+array. The order for zero edges can put each post-loss pair between the
+two boundaries of its candle, and every terminal after the last boundary.
+
+Enumerate, in fixed order, all incoming live options and first stopped
+peaks for each candle, all post-loss repeat and finishing choices, all
+marking edges and the eligible padding loop. There are $O(A^3)$
+occurrences before guard filtering. Check their price guards and form
+endpoint records from the arrays. A linear scan of the critical list
+would cost $O(A)$ per occurrence, and each endpoint is found or rejected
+by a scan through at most $V$ vertex records. The two dense adjacency
+matrices are initialised with absence tags. Each legal occurrence updates
+one cell in the matrix for its resource; store an edge identifier when
+the weight improves and keep the first identifier on ties. This includes
+rejected occurrences and parallel edges in $O(A^5)$ total preprocessing
+work. It also gives a deterministic list of legal edge identifiers for
+checking certificates.
+
+For each source of the zero graph, initialise a distance row with
+zero at the source and absence elsewhere. Visit vertices in rank order,
+scanning all candidate successors through the dense zero adjacency and
+relaxing only finite sums. For each row, the minimum of the empty
+option and all incoming relaxations is settled when its vertex is visited.
+An empty row entry at a vertex other than the source here means
+unreachability. Rank order can be materialised in $O(V^2)$ work, and the
+whole closure costs $O(V^3)$ including matrix writes. The two products
+forming $B$ and any subsequent dense product cost $O(V^3)$ each. For
+$T>0$, process the at most $\kappa$ bits of $T$ with an identity
+accumulator and successive squares, using at most $2\kappa$ products.
+Skip the square after the last bit. The identity has diagonal zero and
+absence off the diagonal. Output aggregation takes constantly many
+scalar operations. These loops, including array access and scalar control,
+use
+\[
+ O\bigl(A^5+V^3(\kappa+1)\bigr)=O(A^6\kappa)
+\]
+arithmetic operations because $V=O(A^2)$ and $\kappa\ge1$.
+The algorithm depends on one uniform list of rules and scans neither
+the numeric price range nor the numeric quota.
+
+\medskip\noindent\textbf{Widths and storage.}\enspace
+Every legal edge weight, threshold or pre-clipping candidate value has
+magnitude $O(2^b)$: they result from the input prices, retained peaks and
+a constant number of additions or subtractions of $E,d$ or one.
+A walk with resource $q$ divides into $q+1$ zero segments and $q$ unit
+edges, so it uses at most
+\begin{equation}\label{eq:extrema-walk-length}
+ (q+1)(V-1)+q
+\end{equation}
+edges. The zero-closure relaxations describe zero walks. The
+intermediate products for $B$, all binary powers and accumulators, and
+every tested sum of two finite entries describe legal concatenations
+before minimum selection. Their resource is $O(K+1)$: at a binary step
+the accumulator represents the processed low bits and the factor represents
+one power of two. The largest bit used is at most $2^{\kappa-1}$.
+Even retaining a final unused square would stay within $2^\kappa$.
+Thus the absolute value of every such finite intermediate or tentative sum
+is $O(V(K+1)2^b)$. This bounds signed weights by
+$O(b+\kappa+\log(V+1))=O(\Lambda)$ bits, resource counts by $O(\kappa)$,
+and graph indices by $O(\log A)$. Infinity occupies a tag and participates
+only in tag tests and selection.
+
+Use flat arrays of fixed-size records, referring to earlier matrices by
+their roots when needed. An array with $m$ cells incurs $O(m)$ word actions
+for allocation and initialisation. A scatter or a relaxation changes a
+fixed cell. A fresh dense product charges all its writes and any copies
+of initialized cells. One row-major index is formed by a multiply and
+addition, or by incremental offsets. Store the scalar dimensions once.
+Even if every allocated word is retained, the number of allocated words
+is at most a constant times the charged $A^6\kappa$ actions. With $O(\Lambda)$ bits
+per word, bit addresses and cursor fields thus fit
+\[
+ O\bigl(\log(A^6\kappa\Lambda+1)\bigr)
+ =O\bigl(\log(A\kappa\Lambda+1)\bigr)\subseteq O(\Lambda).
+\]
+One can use a sufficiently large fixed multiple of the measured $\Lambda$ for
+these fields. The canonical input has $O(A(b+1)+\kappa+\log A)=O(A\Lambda)$
+bits. A first scan measures the field widths and the physical extent,
+using counters of $O(\Lambda)$ bits. A second scan decodes each magnitude
+by single-bit shifts and additions and stores the signed fields. Each
+scan uses only a constant number of $O(\Lambda)$-bit reads, writes or
+linear-time binary operations per input bit. In the first scan,
+counters may grow with the lengths measured so far. Admissibility and
+adjacent closes and opens are then checked with $O(A)$ signed
+comparisons. The total input cost is $O(A\Lambda^2)$. Each remaining
+binary arithmetic or indexed word action costs at most $O(\Lambda^2)$
+in the stated model. This gives
+$O(A^6\kappa\Lambda^2)$ bit operations. A sequential machine can simulate the
+indexed actions by scanning the polynomial-size addressed storage, which
+preserves polynomial time. The precise bit bound applies to the specified
+RAM and is a conservative upper bound.
+
+\medskip\noindent\textbf{Shared attainment.}\enspace
+An empty node at vertex $u$ describes the empty walk from $u$ to $u$.
+A leaf gives one actual legal edge, including a permitted padding edge
+where needed. In zero closure, record just one winning incoming edge
+per reachable endpoint for a given source. Settle the node only when all
+predecessors have been settled. Keep the first winning predecessor in rank
+order on ties. Its prefix comes from a lower rank, and a
+nonempty result joins that prefix and the saved zero edge. For each
+resource-one adjacency cell retain one legal winner. There are $O(V^2)$
+base owner and zero-path records. In a dense product remember one winning
+middle vertex per finite cell, choosing the first in index order on ties.
+After testing all middles for that cell, append one join with the two
+input roots as children. The two children precede it even when squaring
+uses the same input matrix twice. This costs only constantly many extra
+operations per comparison or write, and one node per finite result cell.
+Initial choices, the two products for $B$, and at most $2\kappa$ binary
+products give $O(V^2\kappa)$ nodes across the constant number of queries.
+
+Annotate a node with endpoints, resource and signed gain. These fields and
+backward indices fit $O(\Lambda)$ bits. Induction on node order establishes an
+actual walk with matching endpoints and additive metadata. A finite root
+has the specified source, target and exact padded resource. Erase its
+artificial terminal loops. The remaining completed-trade count meets the
+physical acceptance row, and the walk reconstructs an actual OHLC
+execution by \cref{lem:optgraph}. Recover its gain sign according to the
+query. Output writing takes $O(V^2\kappa\Lambda)$ bits and stays within the
+producer bound. The construction does not expand any represented path.
+
+\medskip\noindent\textbf{Verification of attainment, optimality and absence.}\enspace
+Here is a binary certificate protocol for the mathematical algorithm.
+Use a fixed version tag, the ten query blocks in a prescribed order, and
+the four reported extrema with presence tags. For valid instance data,
+choose a fixed field width $w$ equal to a sufficiently large universal
+multiple of $\Lambda$. Signed fields use a sign bit and fixed-width magnitude
+with nonnegative zero. Count and index fields are unsigned.
+A block gives a node count and a present or absent root reference, then
+fixed-length tagged node records. The types are empty (vertex), leaf
+(legal edge identifier), and join (two child indices), with the endpoint,
+resource and signed-gain annotations above. Unused fields are zero.
+Blocks encode the component and sign by their position. The conditional
+unreachability flag is derived from the conditional presence bits.
+Every output of the construction has this layout.
+
+Let $n_{\rm in}$ be the actual instance length and $m$ the actual
+certificate length in bits. Read the physical lengths, using a pass to
+the end if necessary, and validate the canonical instance. Before any
+block allocation or loop controlled by the node count, check that its
+count times the fixed record length fits the remaining supplied bits.
+Use widening arithmetic for this check and for offsets. Check complete
+header reads, tags, field encodings and exact consumption of the supplied
+bits. Every bounded index is validated before accessing a cell. An
+out-of-range edge identifier rejects rather than providing a new edge.
+
+Process records in their order. An empty node has coincident valid
+endpoints and zero count and gain. A leaf matches its component's legal
+edge and its signed metadata. A join refers only to earlier nodes, has
+matching child endpoints, and has their exact summed resource and gain,
+computed with a widened temporary before comparing to the field bounds.
+Any inconsistency rejects. Such a successful induction certifies a walk
+and hence, after terminal checks and erasing padding, physical attainment.
+A feasible but suboptimal root also passes these local node checks.
+
+The verifier therefore independently recomputes the ten numerical optima
+from the instance. For every finite component answer require a valid root
+with the exact budget (or equality resource), endpoints and recomputed
+signed gain. For every absent answer require an absent root and a
+recomputed infinity. Check the aggregate report after sign recovery,
+including both exact-$K$ components for conditional absence. Thus acceptance
+establishes optimality and unreachability as well as attainment. This
+verifier solves the numerical problems independently; no speedup over
+solving them is claimed.
+
+As $w=O(\Lambda)$ and the number of records read is at most $m$, the check is
+polynomial for every supplied finite bit string, including malformed input. For an explicit
+bound let $X=n_{\rm in}+m+1$. Each integer field and each offset or
+temporary can be handled in $O(X)$ bits. The initial physical scan and
+the at most $m$ record checks cost $O(X^3)$ by schoolbook arithmetic and
+indexed access. The independent recomputation costs $O(X^9)$ in the
+indexed model by the producer bound, since $A,\kappa,\Lambda=O(X)$.
+This bound includes rejecting executions. In particular a forged count
+cannot drive work beyond the physical extent. A polynomial sequential
+simulation is possible and no verifier step expands the walk's ticks.
+\end{proof}
+
+The function returning the extrema and an absence marker is in FP; the
+associated threshold problems are in P. This contrasts with
+\cref{thm:npcomplete}. In the single-candle example $(0,1,0,1)$ with
+$E=d=1$, attaining $\D_K$ entails at least $2K$ ticks, so writing the
+expanded optimum can take exponential time in $\kappa$.
+
+

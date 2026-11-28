@@ -1,0 +1,1436 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=27mm,headheight=14pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,tabularx,longtable,array,enumitem,fancyhdr}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{xcolor,float}
+\usepackage[breaklinks=true,colorlinks=true,linkcolor=blue!45!black,citecolor=blue!45!black,urlcolor=blue!45!black]{hyperref}
+\usepackage[nameinlink,noabbrev]{cleveref}
+\newcommand{\ReleaseAuthor}{Matin Yunusov}
+\newcommand{\ReleaseAffiliation}{Independent researcher}
+\newcommand{\ReleaseEmail}{matin.yunusov@protonmail.com}
+\hypersetup{pdftitle={Exact OHLC Reachability and Extremal Profit for a Multi-Entry Trailing-Stop Controller},pdfauthor={\ReleaseAuthor},pdfsubject={Independent research preprint, version 1.0},pdfkeywords={OHLC ambiguity, trailing stops, exact reachability, symbolic representation, extremal profit, weighted automata, NP-completeness}}
+\setlength{\parskip}{3pt}
+\setlength{\LTcapwidth}{\textwidth}
+\setlength{\parindent}{1.2em}
+\setlist{topsep=4pt,itemsep=2pt,parsep=0pt}
+\pagestyle{fancy}\fancyhf{}\fancyhead[L]{\small OHLC support and profit extrema}\fancyhead[R]{\small Independent research preprint}\fancyfoot[C]{\thepage}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\Z}{\mathbb Z}\newcommand{\N}{\mathbb Z_{\ge0}}
+\newcommand{\iv}[2]{[#1,#2]_{\Z}}
+\newcommand{\A}{\mathsf A}\newcommand{\W}{\mathsf W}\newcommand{\D}{\mathsf D}
+\newcommand{\Leg}{\operatorname{Leg}}\newcommand{\Loss}{\operatorname{Loss}}
+\newcommand{\Pool}{\operatorname{Pool}}
+\newcommand{\bsize}{\operatorname{bits}}
+\newcommand{\state}{\mathcal S}
+\title{Exact OHLC Reachability and Extremal Profit\\
+for a Multi-Entry Trailing-Stop Controller}
+\author{\ReleaseAuthor\\[3pt]
+  \small \ReleaseAffiliation\\
+  \small \href{mailto:matin.yunusov@protonmail.com}{\ReleaseEmail}}
+\date{Independent research preprint, version 1.0\\[3pt]\small Manuscript version date: 28 November 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+OHLC observations leave the order and number of intraperiod oscillations
+unknown. We analyse a long-only controller with fixed entry $E$, trailing
+distance $d$, and at most $K$ entries, rearming only after losing exits.
+Prices are finite integer unit-step walks consistent with gapless candles;
+fills are deterministic and costs zero. Exact terminal $\D_K$ realised-profit
+membership is NP-complete, whereas the global minimum and maximum marked
+profits, conditional $\D_K$ realised-profit extrema and $\D_K$ unreachability
+are computable in deterministic polynomial time for unrestricted binary $K$.
+With $A=N+1$, $\kappa=\lceil\log_2(K+1)\rceil$ and
+$\Lambda=b+\kappa+\lceil\log_2 A\rceil$ for signed input width bound $b$,
+the algorithm uses $O(A^6\kappa)$ arithmetic operations and
+$O(A^6\kappa\Lambda^2)$ bit operations in an indexed RAM. Simultaneous rounding
+reduces boundary and stopped peaks to $O(N)$ critical values while retaining
+feasible extremisers. The resulting graph admits standard tropical powering.
+An optimal walk has a shared description of $O(V^2\kappa)$ nodes for graph
+order $V$. A polynomial verifier checks attainable roots and independently
+recomputes the optima.
+For complete support, exact rectangular propagation takes $O_K(N^K)$
+arithmetic operations for fixed $K$, with a matching $N$-exponent lower bound
+for explicit connected pieces. Every outcome has a $3N+3K$-leg witness and
+a binary-size counted certificate. Membership hardness already holds at
+$K=N/2$ and uses large binary prices; no strong NP-hardness is claimed.
+The contribution is controller-specific, and originality relative to general
+reachability and weighted-automata techniques remains provisional.
+\end{abstract}
+\noindent\textbf{Keywords:} OHLC ambiguity; trailing stops; exact reachability;
+symbolic representation; extremal profit; weighted automata; NP-completeness.
+
+\section{Introduction and relation to prior work}\label{sec:intro}
+An OHLC candle records an opening price, an extreme pair and a closing price,
+but leaves the order and number of intervening oscillations unknown. For a
+stateful strategy, choosing one convenient intrabar ordering can exclude
+feasible outcomes or admit infeasible fills. Our object is the exact set of
+attainable terminal controller states, with associated realised profit, under
+an explicit idealised execution model. This is a mathematical feasibility
+question; it does not assign probabilities to fills or predict performance.
+
+The controller is deliberately narrow: one asset, one fixed entry level $E$,
+one trailing distance $d$, and a horizon-wide quota $K$. Both $E$ and $d$ are
+fixed \emph{during an instance}; they vary between instances and are included
+in the binary input. A non-losing exit disables trading, regardless of the
+sign of accumulated profit. This restriction makes repeated losses commute
+after suitable resetting, while inherited active peaks still require special
+handling.
+
+The central distinction is between complete support, equality membership
+and computing support endpoints. \Cref{tab:overview} summarises their
+different bounds. For unrestricted binary quota, exact membership is
+NP-complete and both profit objectives have polynomial-time extrema.
+The generic distinction already occurs for weighted graphs: a layered
+choose-or-skip graph encodes subset sum as exact weight, whereas its
+extrema follow by acyclic optimisation \citep{NU02}. Here the substantive
+work is the admissible OHLC encoding in the hardness direction and the
+compact extremum-preserving OHLC graph in the algorithmic direction.
+The support bounds apply to the stated explicit connected-piece language
+at fixed $K$.
+
+\begin{table}[tb]\centering
+\caption{Tasks for the same execution model. All prices, $E,d,K$ are binary
+inputs. Arithmetic and bit costs are distinguished in the stated results.}
+\label{tab:overview}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X@{}}\toprule
+Task & Result\\\midrule
+Complete support, fixed $K$ &
+$O_K(N^K)$ rectangles/arithmetic work; matching connected-output
+$N$-exponent (\cref{thm:global,thm:lower})\\
+Exact $\D_K$ realised profit equals $P$ &
+NP-complete for variable $K$ (\cref{thm:npcomplete})\\
+Marked profit over all terminal modes: minimum/maximum &
+$O(A^6\kappa)$ arithmetic work and $O(A^6\kappa\Lambda^2)$ indexed
+RAM bit cost (\cref{thm:extrema})\\
+Conditional $\D_K$ realised minimum/maximum, or unreachability &
+Same polynomial bound (\cref{thm:extrema})\\\bottomrule
+\end{tabularx}
+\end{table}
+
+Hardness already holds at $K=N/2$ with large binary prices; it is not a
+strong NP-hardness result. Unrestricted binary $K$ matters to both the
+certificate upper bound and the optimisation algorithm. The hard family
+itself has elementary extrema, so its equality reduction does not imply
+extremal hardness. The global optimum proof instead needs a separate
+normalisation and a quota-sensitive weighted graph.
+
+\subsection{Closest examined literature}
+Maier-Paape and Platen analyse ambiguous candle-chart execution
+\citep{MP14}. L\"ow, Maier-Paape and Platen give representative intraperiod
+series and correctness tests for backtest engines \citep[Section~2.2 and
+conclusion]{LMP15}; their examined setup permits at most one entry and one
+exit. Exact candle reasoning and state-equivalent merging are therefore prior
+methods. Their stated results do not supply the multi-entry bounds proved
+below. Stochastic repeated-stop trading is also established: Imkeller and
+Rogers study expected-utility objectives \citep{IR14}, rather than exact
+support conditional on prescribed OHLC data.
+
+Presburger/semilinear descriptions are classical \citep{GS66}.
+Haase, Kreutzer, Ouaknine and Worrell prove NP-completeness of succinct
+one-counter reachability using validated compressed certificates
+\citep[Proposition~1 and Theorem~1]{HKOW09}. Haase and Halfon give existential
+Presburger encodings and NP-completeness for integer VASS with resets
+\citep[Theorem~9 and Corollary~10]{HH14}. Demri, Dhar and Sangnier analyse
+binary loop counts in flat guarded counter systems
+\citep[Sections~2 and~5, Lemma~5.1]{DDS13}. These results anticipate counted
+schemas and arithmetic verification. Our raw tick graph is not shown flat,
+nor reduced directly to a one-counter or unguarded integer-VASS model. The
+specific local OHLC encoding supplies the needed link to known arithmetic
+complexity theory \citep[Section~5.1]{Haase18}.
+
+Subset-sum hardness and positional encodings are established
+\citep{Karp72}. Bader explicitly discusses cardinality-constrained unbounded
+subset sum, including selection count half the number of denominations
+\citep[proof of Corollary~4.4, pp.~60--61]{Bader19}. The arithmetic source
+problem below is not claimed new. The model-specific task is to realise its
+choices despite mandatory entry, observed lows, inherited peaks and permanent
+disable. Droste and N\"urnberg's financial automata already provide matrix
+evaluation and payoff-threshold analysis \citep[Sections~8--9]{DN26}.
+Their Lemma~9.7 optimises piecewise-affine transition expressions at
+breakpoints/endpoints and Theorem~9.6 replaces them by constant max-plus
+weights for interval-constrained scenario values. Thus endpoint optimisation
+in financial automata is explicitly prior work. Our joint OHLC constraints,
+inherited peak and exact quota require a checked encoding; we do not infer
+non-subsumption from the absence of such a mapping here.
+
+Weighted-path algebra and epsilon elimination are established
+\citep[Sections~3 and 6]{Mohri09}. Once unit-resource edges are interpreted
+as letters and zero-resource edges as epsilon transitions, the compact
+graph below is evaluated by standard unary tropical methods
+\citep[Section~2]{AJMOPS26}. Saving a winning intermediate index also has
+established shortest-path precedents \citep{AGMN92}. Optimal abstractions
+using affine costs and priced zones predate this work
+\citep[Sections~2--4]{BCM16}.
+
+N\"urnberg treats exact extremal financial payoffs under finite history-dependent
+interval constraints \citep[Theorem~3.2 and Appendix~A.3]{Nuernberg26Memory}.
+The time bound is polynomial in the supplied product automaton and the
+binary widths of its constants, with determinism required for the worst-case
+value. The proof exploits independent numerical choices along a fixed
+event history. It computes a supremum or infimum in general, with witness
+histories demonstrated in the case study. Here the admissible next price
+depends on the previous tick and the carried trading peak. A direct use
+of the product theorem would need to encode those dependencies, the OHLC
+visits and the binary quota without listing the price range or all quota counts.
+
+Seki, Yoshimura and Takata reduce optimal weighted-register runs to graph
+optimisation under weighted-simulation and weight-computability assumptions
+\citep[Sections~5.2--5.3]{SYT21}. Weighted simulation requires the
+transition infimum to agree for every source assignment of a given type.
+At a stop a coarse type can admit several carried peaks with different
+gains. The normal-form construction has size exponential in its type
+parameters, and its shortest-path theorem uses nonnegative real weights.
+A faithful reduction preserving the signed objectives, physical attainment
+and the binary quota within polynomial size remains unresolved.
+
+Octagonal acceleration is particularly relevant. Kone\v{c}n\'y gives a
+polynomial-time existential Presburger closed form for powers of an
+octagonal conjunction \citep[Theorem~4]{Konecny14}, whose atoms have
+the form $\pm x\pm y\le c$. Our direct combined transfer has disjunctive
+high/exit cases and cash updates such as $R'=R+f-\delta$, involving three
+registers. It is not written as one such conjunction. That syntactic
+observation does not exclude a different encoding or a general
+subsumption theorem; polynomial closed-form construction also differs
+from solving an equality-constrained arithmetic query.
+
+Affine counter systems offer another precedent. Blondin et al.\ reduce
+finite-monoid affine integer-VASS reachability to integer-VASS reachability
+with size depending on the matrix monoid and obtain semilinear relations
+\citep[Theorem~3.1 and Section~4]{BHMR21}. Applying those results directly
+would require a checked treatment of guards, peak choices and construction
+size. We do not prove that no such translation exists. Neither the
+octagonal nor affine literature is excluded by the absence of a complete
+mapping in this paper.
+
+The model-specific candidates are exact local/cohort analysis and the
+critical-peak optimisation reduction. Interval sums, positional encodings,
+counted schemas, endpoint/corner reasoning and Presburger methods are
+established. Priority and significance remain provisional; the examined
+literature is not an exhaustive exclusion of earlier general theorems.
+
+\section{Model, states and attainable outcomes}\label{sec:model}
+\subsection{Observations and execution}
+There are $N\ge1$ candles $B_i=(O_i,H_i,L_i,C_i)$ with integer fields,
+$L_i\le\min(O_i,C_i)\le\max(O_i,C_i)\le H_i$ for each $i$, and
+$C_i=O_{i+1}$ for $1\le i<N$. Assume $O_1<E$,
+$E\in\Z$, $d\in\Z_{\ge1}$ and $K\in\Z_{\ge1}$. An admissible path in
+candle $i$ is a finite sequence beginning at $O_i$, ending at $C_i$,
+with minimum $L_i$, maximum $H_i$, and successive differences in
+$\{-1,1\}$. A flat candle permits a constant path. There is no tick-count
+or speed bound. Concatenate candles at their common endpoint, processing it
+once; no boundary liquidation or reinitialisation occurs.
+
+Initially a stop-entry order buys one unit at the first touch of $E$.
+Entry increments the number of entries $j$ and sets the peak $h=E$.
+At each subsequent tick, an active position first tests its existing stop
+$h-d$. A touch sells at $h-d$; otherwise update $h$ to the larger of its
+old value and the tick price. If exit price $x<E$ and $j<K$, rearm entry
+at $E$. If $x\ge E$ or $j=K$, disable trading permanently. Fills are complete,
+touch-based and deterministic. Costs, spreads, queue priority and slippage
+are absent. Unit steps and $d\ge1$ remove gap and simultaneous-entry/stop
+ambiguities. Repeated waypoints in later witness lists mean zero movement,
+not additional processing of a touch.
+These are defining execution conventions of the formal model; no empirical
+exchange-fill model or equivalence to a commercial backtest engine is asserted.
+
+\subsection{Sufficient state and profit}
+Use modes $\A_j$ (entry $j$ active, $1\le j\le K$), $\W_j$ (exactly
+$j$ strictly losing trades closed, eligible for entry $j+1$, $0\le j<K$),
+and $\D_j$ (disabled after $j$ entries, $1\le j\le K$). Retain realised
+profit $R$ in every mode, and peak $h$ only in active modes. At a known
+boundary price $p$, waiting states satisfy $p<E$; active states satisfy
+$h\ge\max(E,p)$ and $p>h-d$. The initial state is $(\W_0,R=0)$.
+
+This state is sufficient for continuation: future execution uses only mode,
+remaining quota and the current active peak. $R$ is an additive output
+register and does not control orders. Historical stopped peaks need not be
+stored. Extrema-visit flags belong to a tick oracle, not the controller.
+We assert sufficiency, not minimum-bit automaton minimality.
+
+\paragraph{Loss reset and its limits.}
+After a losing exit $x<E$ with quota remaining, the active peak is discarded
+and the controller waits at the known price $x$. Two histories with the same
+current price, mode, count and $R$ have the same possible continuations.
+Neither the count nor accumulated profit is erased. Within a candle that
+permits another entry, a waiting path can move below $E$ to the common anchor
+$E-1$. Subsequent \emph{new} losing trades then have the same peak domain
+and additive gain rule. Their order can be changed only after preserving
+the first inherited trade, the final trade and any trade assigned the candle
+high. We do not commute arbitrary trades across candle boundaries or drop
+OHLC constraints. This reset property explains the local interval products;
+the cohort bound also needs mandatory entry, increasing entry count and
+the unique same-index no-stop image.
+
+\paragraph{Binary encoding and cost conventions.}
+Write the fields $N,E,d,K$ followed by the $4N$ candle fields in
+order $O,H,L,C$. A signed integer is encoded by one sign bit, its
+magnitude length $\ell$ in unary as $1^\ell0$, and $\ell$ magnitude
+bits. Use the shortest binary magnitude, with one zero bit for zero
+and a nonnegative zero sign. Natural fields use the same format with a
+nonnegative sign. A decision instance appends one signed target $P$.
+This canonical framing has linear overhead in the scalar binary lengths.
+A scan checks lengths against the actual input, checks the field count
+and rejects extra data. It bounds any count-controlled loop or allocation
+by the supplied physical length before using a header count.
+
+Write $A=N+1$, $\kappa=\lceil\log_2(K+1)\rceil$ and
+$\Lambda=b+\kappa+\lceil\log_2 A\rceil$, with $b$ an upper bound on the signed
+binary widths of price fields, $E$ and $d$. We can choose the actual
+maximum width. In a local candle tuple $L$ is the low price.
+The arithmetic count starts
+from decoded integers and charges scalar operations, indexed word accesses
+and their control at unit cost. Bit cost includes binary input decoding.
+Our indexed RAM uses a finite addressed store of binary words.
+Reading or writing a word is charged for the word and address lengths.
+Word copying incurs both a read and a write; the allocation frontier and
+the initialisation of every allocated word are charged. Signed additions,
+subtractions, comparisons and selections use elementary binary operations.
+Index multiplication, when used, can use schoolbook arithmetic. Fixed
+tags represent modes and infinity. The word width is chosen from the
+input size analysis and the algorithm explicitly pays for all traversal
+and record writes. Constants in $O_K$ may depend on $K$. Printing expanded
+ticks has a separate output cost.
+
+For a candle prefix let $\state_i$ be all boundary tuples attained by
+admissible walks. Terminal marked profit is $R+C_N-E$ in active modes and
+$R$ in flat modes. Its exact minimum and maximum are the minimum and maximum
+over $\state_N$ of that expression. The path family is nonempty and prices,
+quota and per-exit gains are bounded, so $\state_N$ is finite and the extrema
+are attained. The decision problem considered later asks instead whether
+$(\D_K,R=P)\in\state_N$, for a binary signed target $P$.
+
+\paragraph{Two optimisation objectives.}
+For $z\in\state_N$ define $F(z)=R(z)+C_N-E$ if active and $F(z)=R(z)$
+otherwise. Put $T_K=\{z\in\state_N:z\text{ has mode }\D_K\}$ and
+\begin{equation}\label{eq:objectives}
+ \begin{aligned}
+ F^-&=\min_{z\in\state_N}F(z),&
+ F^+&=\max_{z\in\state_N}F(z),\\
+ P_K^-&=\min_{z\in T_K}R(z),&
+ P_K^+&=\max_{z\in T_K}R(z).
+ \end{aligned}
+\end{equation}
+When $T_K=\varnothing$, both conditional answers are reported as
+unreachable. They are not extrema over all disabled modes. In the
+Presburger formulation, marked optimisation appends
+$(\mu_N=\A\land z=R_N+C_N-E)\lor
+((\mu_N=\W\lor\mu_N=\D)\land z=R_N)$ and optimises $z$.
+Conditional optimisation instead requires $\mu_N=\D,j_N=K$ and
+optimises $R_N$. A short arithmetic encoding alone does not establish
+polynomial-time optimisation; \cref{sec:opt} supplies the extra reduction.
+
+\begin{lemma}[Live-state invariants]\label{lem:invariants}
+Every losing stopped peak $M$ satisfies $E\le M\le E+d-1$ and contributes
+$M-d-E\in\iv{-d}{-1}$. In $\A_j$,
+\begin{equation}\label{eq:invariants}
+ -(j-1)d\le R\le-(j-1),\qquad
+ G=\max(M_1,\ldots,M_{j-1},h),
+\end{equation}
+where $G$ is the largest price in the observed prefix and the list is empty
+for $j=1$. Hence $G\ge E+d$ implies $h=G$. In $\W_j$ for $j\ge1$,
+$G=\max(M_1,\ldots,M_j)<E+d$ and $-jd\le R\le-j$.
+\end{lemma}
+\begin{proof}
+Entry is at $E$, so each trade peak is at least $E$. Its exit $M-d$ is
+strictly below $E$ precisely when $M\le E+d-1$. All trades preceding a
+live state must have lost. Sum their gains. Prices in waiting phases are
+below $E$, including the initial open, so every prefix maximum belongs to
+one of the trades. Earlier losing peaks are below $E+d$; a larger prefix
+maximum in a live active state must belong to its current trade.
+\end{proof}
+
+\section{Exact local rectangular propagation}\label{sec:local}
+All intervals below contain integers; an empty interval removes its case.
+An active rectangle is
+$\{\A_a\}\times\iv{u}{v}\times\iv{s}{t}$ in $(h,R)$; a flat rectangle
+is a realised-profit interval in a specified $\W_b$ or $\D_b$ mode.
+Unions may overlap. No bounding-box join is taken across different pieces.
+For a new candle $(O,H,L,C)$, active sources satisfy
+$u\ge\max(E,O)$ and $O>v-d$; waiting sources have $O<E$.
+Set $\delta=E+d$ and $a_{\mathrm{stop}}=\max(E,L+d)$.
+
+\subsection{No-stop images}
+For an active source put $w=\min(v,L+d-1)$. If $u\le w$ and $C>H-d$,
+the no-stop image is exactly
+\begin{equation}\label{eq:survival}
+ \{\A_a\}\times\iv{\max(u,H)}{\max(w,H)}\times\iv{s}{t}.
+\end{equation}
+For $\W_b$, $H<E$ retains the waiting interval. If $H\ge E$, entry is
+mandatory; the no-stop image is $\A_{b+1}$, $h'=H$, $R'\in\iv{s}{t}$,
+provided $C>H-d$. A disabled interval is retained unchanged.
+
+\subsection{Positive-stop images}
+Let $a$ be the first trade index: the active source's index, or $b+1$ for
+source $\W_b$. Choose $1\le q\le K-a+1$ stops and write $\ell=a+q-1$.
+Before sign/high restrictions the stopped-peak domains are
+\begin{equation}\label{eq:domains}
+ I_1=\begin{cases}
+ \iv{\max(u,L+d)}{\max(v,H)},&\text{active source},\\
+ \iv{a_{\mathrm{stop}}}{H},&\text{waiting source},
+ \end{cases}\qquad I_i=\iv{a_{\mathrm{stop}}}{H}\quad(2\le i\le q).
+\end{equation}
+Clip every required losing stop to $(-\infty,E+d-1]$ and every required
+non-losing stop to $[E+d,\infty)$. For final domains
+$I_i=\iv{l_i}{u_i}$ the realised-profit image is
+\begin{equation}\label{eq:sumimage}
+ J_R=\iv{s+\sum_{i=1}^q l_i-q\delta}
+               {t+\sum_{i=1}^q u_i-q\delta}.
+\end{equation}
+There are three possible output types.
+\begin{enumerate}[label=(\roman*)]
+\item $\D_\ell$: the first $q-1$ stops lose; the last is non-losing if
+ $\ell<K$, and unrestricted in sign if $\ell=K$. Output $J_R$. No
+ high-assignment restriction is needed, because $H$ may be visited after disable.
+\item $\W_\ell$: require $\ell<K$, all $q$ stops losing and $C<E$.
+ For each stopped-trade high assignment below, output $J_R$.
+\item $\A_{\ell+1}$: require $\ell<K$, all stops losing and $H\ge E$.
+ A stopped-trade high assignment gives the rectangle
+\begin{equation}\label{eq:finalactive}
+ h'\in\iv{\max(E,C)}{\min(H,C+d-1)},\qquad R'\in J_R.
+\end{equation}
+ Alternatively the final active trade supplies the high: require
+ $H\ge E$, $h'=H$ and $C>H-d$, with the full admissibility
+ $\max(E,C)\le h'\le\min(H,C+d-1)$; use $J_R$ without a stopped-trade
+ high restriction.
+\end{enumerate}
+
+For a new stopped trade, supplying $H$ means intersecting its domain with
+$\{H\}$. For the first stopped trade of an incoming active source, intersect
+$I_1$ with $[H,\infty)$ instead: its inherited peak may exceed $H$.
+For a waiting source its first trade is new and uses $\{H\}$.
+Take the union over the $q$ possible stopped trades supplying the high.
+
+\begin{theorem}[Local rectangular exactness]\label{thm:local}
+The cases above give exactly all one-candle continuations of each source
+rectangle. They produce $O(K^2)$ output rectangles and can be computed with
+$O(K^3)$ endpoint arithmetic operations per source rectangle.
+\end{theorem}
+\begin{proof}
+We prove the point domains first. For an incoming active peak $p$, a stopped
+peak $M$ must satisfy
+\begin{equation}\label{eq:pointdomain}
+ \max(p,L+d)\le M\le\max(p,H).
+\end{equation}
+It cannot be below its inherited peak, a larger peak must be visited within
+the candle, and its stop $M-d$ must be at least $L$. Conversely use
+$O,F_p(M),M-d$, where $F_p(M)=M$ if $M>p$ and $F_p(M)=O$ otherwise.
+If $M>p$ then $M\le H$; if $M=p>H$ the inherited peak is not revisited.
+The stop is in range: for $M=p$, $M-d<O\le H$ by incoming validity;
+for $M>p$, $M-d<M\le H$. The lower inequality puts it above $L$.
+
+\paragraph{Quantified source-selection claim.}
+For every valid source rectangle
+$Q=\{\A_a\}\times\iv{u}{v}\times\iv{s}{t}$ satisfying
+$u\ge\max(E,O)$ and $O>v-d$, define
+\[
+ J=\iv{\max(u,L+d)}{\max(v,H)},\qquad
+ p(M)=\begin{cases}u,&M\le H,\\M,&M>H.\end{cases}
+\]
+Then for every $M\in J$ and every $r\in\iv{s}{t}$,
+\begin{equation}\label{eq:quantifiedinverse}
+ (\A_a,p(M),r)\in Q,\qquad
+ \max(p(M),L+d)\le M\le\max(p(M),H).
+\end{equation}
+If $M\le H$, the lower endpoint of $J$ gives $M\ge u$ and $M\ge L+d$;
+therefore $u\le H$ and the upper bound in \eqref{eq:quantifiedinverse}
+is $H$. If $M>H$, the upper endpoint of $J$ implies $M\le v$, while
+the lower endpoint implies $M\ge u$ and $M\ge L+d$. With $p=M$ both
+bounds hold, and $O>v-d\ge M-d$ gives a valid inherited stop.
+Conversely \eqref{eq:pointdomain} for any $p\in\iv{u}{v}$ implies $M\in J$.
+This proves the exact domain union, including $u<H<v$; no side of that
+straddling interval is discarded. Intersecting $J$ with loss, non-loss or
+high-assignment restrictions on $M$ preserves the same inverse pointwise.
+For a waiting source, $O,L,E$ visits the low while waiting and a new stopped
+trade has exactly the domain $\iv{a_{\mathrm{stop}}}{H}$.
+
+The relation being computed is existential:
+\begin{equation}\label{eq:existentialimage}
+ T_B(Q)=\{z':\ \exists z\in Q\ \exists\pi\text{ admissible for }B,
+                 \ z\xrightarrow{\pi}z'\}.
+\end{equation}
+It does not require every source peak to reach every output point. The
+selected $p(M)$ may depend on the requested output. Dependence on the selected
+$M$ and profit is permitted; membership of $(p(M),r)$ in the \emph{exact
+source product} is what \eqref{eq:quantifiedinverse} establishes.
+
+For survival at incoming peak $p$, the low must exceed $p-d$ and the close
+must exceed $\max(p,H)-d$. These are sufficient via $O,L,H,C$. Eligible
+source peaks are $\iv{u}{w}$, and $C\ge L>p-d$ reduces the remaining
+closing test to $C>H-d$. The image under $p\mapsto\max(p,H)$ is exactly
+the interval in \eqref{eq:survival}; its inverse uses $p=u$ if $h'=H$
+and $p=h'$ otherwise. $R$ is unaffected and independent within the exact
+source rectangle. This proves the no-stop formulas; the waiting and disabled
+formulas follow directly from mandatory entry and absorption.
+
+\paragraph{High assignment and inherited peaks.}
+For a live positive-stop output with $H\ge E$, the high cannot occur while
+waiting, since the preceding touch of $E$ enters. Thus a stopped trade or
+the final active trade supplies it. The complete cases, with inverse and
+sufficiency witnesses, are in \cref{tab:highaudit}. All domains there are
+intersected with the required sign and quota guards of this section. The
+source-selection argument still applies after each such intersection.
+
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.21\textwidth}>{\raggedright\arraybackslash}p{0.29\textwidth}>{\raggedright\arraybackslash}p{0.44\textwidth}@{}}
+\caption{High cases in positive-stop continuations. A waypoint list denotes
+monotone unit interpolation; $M$ is the first stopped peak when relevant.}
+\label{tab:highaudit}\\
+\toprule Case and restriction & Necessity / coverage & Inverse and sufficient high visit\\\midrule\endfirsthead
+\toprule Case and restriction & Necessity / coverage & Inverse and sufficient high visit (continued)\\\midrule\endhead
+Incoming first trade; $M=H$ &
+If this trade supplies $H$ and its peak is not above $H$, its stopped peak
+is exactly $H$. &
+Choose $p=u\le H$ by \eqref{eq:quantifiedinverse}; use $O,H,H-d$.
+The high sets peak $H$, and the descent first stops at $H-d$.\\[5pt]
+Incoming first trade; $M>H$ &
+Its peak cannot have been newly attained in this candle: it is the inherited
+peak. First-high assignment requires $M\ge H$, not $M=H$. &
+Choose $p=M\in[u,v]$. The prefix $O,H,M-d$ visits $H$ without revisiting
+the larger peak. It is safe because $M-d<O\le H<M$.\\[5pt]
+New stopped trade; $M_i=H$ &
+A trade entered in this candle has no inherited maximum above $H$.
+Supplying the high forces its peak to equal $H$. &
+After entry at $E$, use $H,H-d$. For a waiting source first use $O,L,E$;
+between stopped trades re-enter at $E$. Required losing/non-losing clipping
+decides whether this case is nonempty.\\[5pt]
+Final new active trade; $h'=H$ &
+After at least one stop, the terminal open trade is new in this candle.
+If it supplies $H$, its peak is $H$. &
+Append $E,H,C$ after the last losing stop. Require $H\ge E$,
+$\ell<K$, $h'=H$, $\max(E,C)\le h'\le\min(H,C+d-1)$ and $C>H-d$.
+These guards give entry without a subsequent stop.\\[5pt]
+Live case with $H<E$ &
+Only an incoming active trade can stop; no new entry is possible, so $q=1$
+and the output waits. Its peak $M\ge E>H$ is inherited. &
+Choose $p=M$. Move the high before the stop if needed: use
+$O,H,M-d,L,C$. Here $O>M-d$, $M-d<E$, $\ell<K$ and $C<E$.
+The original high need not have occurred before the stop.\\[5pt]
+Disabled output &
+No trade need be assigned the high, since orders remain disabled. &
+After the final stop and a safe low visit, append $H,C$. Later price moves
+create no entry.\\\bottomrule
+\end{longtable}
+The close conditions and count/sign constraints are necessary by execution.
+The table concerns positive-stop continuations; inherited no-stop survival
+is already covered by \eqref{eq:survival} and may end with $h'>H$.
+
+For sufficiency choose any target in a displayed output piece. The sum of
+nonempty integer intervals has no gaps. More explicitly, to solve
+\begin{equation}\label{eq:inverse}
+ R+M_1+\cdots+M_q=R'+q\delta,
+ \quad R\in\iv{s}{t},\quad M_i\in I_i,
+\end{equation}
+traverse these domains in order. With residual target $T$ and current domain
+$[l,u]$, choose $x=\max(l,T-U_{\rm rem})$, where $U_{\rm rem}$ is the sum
+of the remaining upper bounds. The original sum bounds imply $l\le x\le u$
+and put $T-x$ between the remaining lower and upper sums. Induction solves
+\eqref{eq:inverse}. Choose incoming $p$ by the inverse above independently
+of the selected $R$; this is justified by the source being an exact rectangle.
+In particular, for every chosen pair $(h',R')$ of an active output piece,
+solve \eqref{eq:inverse}, then choose $p(M_1)$ and the same selected source
+profit $R$. If a stopped trade supplies $H$, the later suffix $E,h',C$ is
+available for every $h'$ in \eqref{eq:finalactive}; if the final trade supplies
+$H$, $h'$ is fixed. This proves a full output product for each branch, not
+merely inclusion in a bounding box. The no-stop product follows from its
+explicit peak inverse. Hence an induction starting from $\W_0$ preserves
+the exact-product property of every individual rectangle. Different output
+rectangles may overlap; their union need not be a rectangle and is never
+replaced by its bounding box.
+The output active ranges also satisfy $u'\ge\max(E,C)$ and
+$v'\le C+d-1$: this is explicit in \eqref{eq:finalactive}, holds for
+the final-high case by its close guard, and follows in
+\eqref{eq:survival} from $w\le L+d-1\le C+d-1$ and $H<C+d$.
+Thus every next source retains the required uniform validity condition
+$C>v'-d$, in addition to the exact-product property.
+
+For a waiting source start $O,L,E$, then execute each selected stopped
+trade through $M_i,M_i-d$, inserting $E$ between successive trades. For
+an active source start $O,F_p(M_1),M_1-d,L$. If the first trade is assigned
+the high, replace $F_p(M_1)$ by $H$. This is safe: its domain forces
+$M_1=\max(p,H)$ after the incoming inverse is chosen, and
+$O\le H$, $O>p-d$. After a first losing stop the visit to $L$ remains
+below $E$ while waiting; after a disabling stop it is unrestricted. Later
+trades are new and follow their chosen domains. Append $C$ for waiting,
+$E,h',C$ for active, or $H,C$ for disabled. Every pre-final exit loses,
+the quota/sign rule gives exactly the selected mode, and the active close
+guard prevents an additional stop. The high-assigned phase (or disabled
+tail) visits $H$; the low has already been visited. All waypoints lie in
+the candle and the open/close are correct. Thus every integer output point
+has an admissible witness.
+
+For a fixed $q$ there are at most $q$ waiting pieces, $q+1$ active pieces
+and one disabled interval. Summing over $q\le K$ gives $O(K^2)$ pieces.
+Summing up to $q$ interval endpoints in each case gives the stated
+conservative $O(K^3)$ arithmetic bound.
+This is a simple summation bound, not a claim of optimal per-source work;
+prefix or suffix sums can avoid repeated endpoint summation.
+\end{proof}
+
+\paragraph{A reachable straddling example.}
+Let $E=2,d=4,K=4$. After candle $(1,5,0,2)$ the exact output contains the
+piece $\{\A_2\}\times\iv{2}{5}\times\{-1\}$: for each $p\in[2,5]$
+use waypoints $1,0,2,5,1,2,p,2$. In the next candle $(2,4,0,2)$ this
+source straddles $H=4$. A first-high, one-stop branch has $M\in\{4,5\}$.
+For $M=4$ the inverse chooses $p=2$, giving realised profit $-3$; for
+$M=5$ it chooses $p=5$, giving realised profit $-2$. Either can re-enter
+with any terminal peak in $[2,4]$. In particular the target $(\A_3,2,-2)$
+is reached from $p=5$ by $2,4,1,0,2$, but cannot be reached from $p=2$:
+a stopped peak above the candle high cannot be newly attained from that
+source. This is exactly the existential image \eqref{eq:existentialimage},
+not a failure of it. Requiring a common source peak for all output points
+would be a different, unclaimed property.
+
+\section{Global construction, cohort count and witnesses}\label{sec:global}
+\begin{theorem}[Fixed-quota construction]\label{thm:global}
+For every fixed $K$, exact $N$-candle boundary support is computable as an
+explicit union of $O_K((N+1)^K)$ rectangles with
+$O_K((N+1)^K)$ arithmetic operations, without enumerating price levels or
+$d$. If $b$ bounds signed price/$E$/$d$ input bit lengths, fixed-$K$ bit
+cost is $O_K((N+1)^K(b+\log(N+1)))$. Every represented outcome is attainable
+and every admissible path is covered.
+\end{theorem}
+\begin{proof}
+Start with the point $\W_0,R=0$. Apply \cref{thm:local} to each active
+rectangle and each waiting rectangle when $H\ge E$. Waiting sources below
+entry persist unchanged; disabled intervals are append-only. Do not merge
+pieces by convex hull. By induction each source point is attainable, every
+true continuation is listed, and the inverse in \eqref{eq:inverse} selects
+a source point whose prefix witness can be joined to the constructed new
+candle witness. All boundary registers and prices agree. This proves global
+exactness before any size argument.
+
+\paragraph{Labelled records, not geometric components.}
+Use the specified unmerged construction: each local output is a record with
+its parent record, candle, target mode/count and case label. Equal or
+overlapping rectangles remain distinct records; neither geometric splitting
+nor union normalisation is required. The bounds count these records, including
+duplicates, not the connected components of their union.
+
+An active record is a \emph{birth} unless it is the no-stop descendant of
+an active source with the same count. A birth and its chain of such descendants
+form an active cohort. Every active input has at most one same-count active
+output, namely \eqref{eq:survival}. Every positive-stop active output from
+$\A_a$ has index $a+q>a$; every active output from $\W_b$ has index
+$b+q+1>b$. Thus, for every valid input and every enumeration order of this
+record construction, one active cohort has at most one current record per
+candle. This follows by induction along its unique no-stop chain. It is
+presented at most $N$ times, even when other cohorts overlap it.
+
+A waiting cohort is one waiting birth and its unchanged persistence. It is
+consumed at its first later candle with $H\ge E$, because entry is mandatory.
+If a new waiting record is then produced, its index is $b+q>b$, with
+$q\ge1$ entries and exits; it cannot be the old $\W_b$ cohort. In particular
+$\A_j\to\W_j$ after a losing exit is a \emph{waiting birth}, counted
+below, not a new $\A_j$ birth. Its next entry has index $j+1$. There is
+no assumption forbidding different births at the same index from different
+lower-index histories: all such labelled births are counted.
+
+Let $B_j,U_j,Q_j$ count active, waiting and disabled births through the
+horizon, and put $U_0=1$. Positive-stop and high-assignment cases imply
+\begin{align}
+ B_j&\le j\left(N\sum_{a<j}B_a+\sum_{0\le b<j}U_b\right),\label{eq:B}\\
+ U_j&\le j\left(N\sum_{a\le j}B_a+\sum_{0\le b<j}U_b\right),\quad j<K,
+ \label{eq:U}\\
+ Q_j&\le N\sum_{a\le j}B_a+\sum_{0\le b<j}U_b.\label{eq:Q}
+\end{align}
+Here is an explicit charging construction for every birth. Its owner is
+either an active parent-cohort identifier and presentation candle, or a
+waiting parent-cohort identifier at its unique consumption. Add the target
+count and high-case identifier (if required). For a fixed owner/target/case,
+the transfer formulas generate at most one rectangle. The active owner
+determines one input record in that candle; a waiting owner is consumed once.
+Consequently distinct output records have distinct such charges, even if
+their sets intersect. The number of possible charges is bounded as follows.
+\begin{enumerate}[label=(\roman*)]
+\item For an $\A_j$ birth from an active $\A_a$ parent, $a<j$ and
+ $q=j-a\ge1$ is determined. At most $q$ stopped-high cases and one
+ final-active-high case give $q+1\le j$ charges per presentation. From
+ $\W_b$, $b<j$ and $q=j-b-1\ge0$ is determined. If $q=0$ there is
+ only the no-stop entry case; otherwise there are $q+1=j-b\le j$ cases.
+ This gives \eqref{eq:B} after counting at most $N$ presentations per
+ active cohort and one consumption per waiting cohort.
+\item For a $\W_j$ birth from $\A_a$, $a\le j$ and $q=j-a+1\ge1$.
+ There are at most $q\le j$ stopped-high choices. The term $a=j$ explicitly
+ includes $\A_j\to\W_j$. From $\W_b$, $b<j$ and $q=j-b\ge1$,
+ again with at most $j$ high choices. This gives \eqref{eq:U}.
+\item For a $\D_j$ birth the same counts are $q=j-a+1$ or $q=j-b$.
+ Each owner/target pair produces at most one interval: the last-stop sign
+ rule is determined by whether $j<K$, and a disabled tail supplies the high.
+ There is no high-case multiplicity. This gives \eqref{eq:Q}.
+\end{enumerate}
+Survival and idle persistence are already charged to their existing cohort,
+not recounted as births. Absorption generates no new disabled record. The
+argument bounds the unmerged algorithm; arbitrary subsequent disjoint
+partitioning is not part of the complexity claim.
+
+\paragraph{Why $B_1\le1$.}
+Before the first candle $i_*$ with $H_{i_*}\ge E$, the only record is
+$\W_0,R=0$. Different below-entry price histories produce the same controller
+state. If no such candle exists, $B_1=0$. Otherwise entry is mandatory in
+that candle and the only way to end in $\A_1$ is to have no exit. That
+branch has the single output $h=H_{i_*},R=0$, present only when
+$C_{i_*}>H_{i_*}-d$. Any positive-stop branch has already closed trade one;
+an active output after re-entry has index at least two. Hence high-assignment
+branches for stopped trades cannot create extra $\A_1$ births. Once consumed,
+$\W_0$ never returns, and an existing $\A_1$ has at most one same-index
+survivor in each later candle. Therefore $B_1\le1$, including the case when
+the first triggering candle leaves no first-trade survivor.
+
+As a concrete overlap, for $E=2,d=4,K=4$ the candle $(1,5,0,2)$ generates
+both $\A_2$ records
+\[
+ \mathcal C_1=\iv{2}{5}\times\{-1\},\qquad
+ \mathcal C_2=\{5\}\times\iv{-2}{-1}
+\]
+in $(h,R)$. They intersect at $(5,-1)$ but are two counted births, from
+the stopped-high and final-active-high cases of the same consumed $\W_0$.
+Each has its own later survivor chain. Any later birth from either is charged
+to that specific parent cohort; overlap does not create an unlabelled source.
+
+Then $U_1,Q_1\le N+1$. Ordered induction through
+$B_1,U_1,B_2,U_2,\ldots$ gives
+\begin{equation}\label{eq:cohortorders}
+ B_j=O_j((N+1)^{j-1}),\quad U_j=O_j((N+1)^j),\quad Q_j=O_j((N+1)^j).
+\end{equation}
+For completeness set $T=N+1$, $c_0=1$ and
+$c_j=4j^3c_{j-1}=4^j(j!)^3$. For $j\ge2$, previous-index bounds give
+$\sum_{a<j}B_a\le(j-1)c_{j-1}T^{j-2}$ and
+$\sum_{b<j}U_b\le j c_{j-1}T^{j-1}$. Equation~\eqref{eq:B} yields
+$B_j\le2j^2c_{j-1}T^{j-1}\le c_jT^{j-1}$. Substituting this into
+\eqref{eq:U} gives $U_j\le4j^3c_{j-1}T^j=c_jT^j$; \eqref{eq:Q}
+is smaller. The base case follows from the bounds above. This proves
+\eqref{eq:cohortorders} with explicit constants.
+
+There are at most $N\sum_jB_j$ active presentations and
+$\sum_{j<K}U_j$ waiting consumptions. Process unchanged waiting lists and
+absorbed disabled lists lazily. Multiplying by the local arithmetic bound
+gives the conservative explicit bound
+\begin{equation}\label{eq:jointarithmetic}
+ O\!\left(K^4\,4^K(K!)^3\,(N+1)^K\right)
+\end{equation}
+for endpoint operations and no larger order for stored provenance records.
+A survivor's new predecessor pointer can be stored at each presentation;
+waiting gaps need only persistent references. This also bounds final output.
+
+Coordinate sums use $O(b+\log(K+1))$ bits. For fixed $K$, interval sums
+can be built with additions and comparisons; stored indices and pointers
+use $O_K(\log(N+1))$ bits. Thus the fixed-$K$ bit bound is the arithmetic
+bound times $O_K(b+\log(N+1))$. Equation~\eqref{eq:jointarithmetic} is
+an \emph{arithmetic} bound when $K$ varies, not a binary-polynomial runtime
+claim. A safe general bit conversion may use schoolbook costs on coordinates
+and record addresses; no sharp joint-$K$ bit bound is needed here.
+\end{proof}
+
+For witness accounting, a \emph{leg} is one monotone interpolation between
+consecutive waypoints inside one original observed candle. A monotone move
+continuing across a candle boundary is split and counted in each candle,
+even if its direction is unchanged; the shared price is still processed once.
+Zero-length legs may be removed. No candles are discarded or coarsened.
+
+\begin{theorem}[Constructive monotone-leg witnesses]\label{thm:legs}
+Every attainable boundary state after $N$ candles has a witness using at most
+$3N+3K$ monotone price legs, counted within the original observed candles. Given a
+containing output record and its provenance, a witness is reconstructible in
+$O(NK)$ arithmetic operations. Expanded unit ticks have separate output cost.
+\end{theorem}
+\begin{proof}
+The local waypoint constructions in \cref{thm:local} use the bounds in
+\cref{tab:legs}. Define
+$f(\W_0)=0$, $f(\A_j)=3j-2$, $f(\W_j)=3j-1$ for $j\ge1$, and
+$f(\D_j)=3j$. Each row is at most $3+f(\text{output})-f(\text{source})$;
+for $\W_0$ the displayed waiting-source bounds still hold. Summing across
+candles telescopes to $3N+f(\text{terminal})\le3N+3K$. Zero-length and
+duplicate waypoints can be removed. The prefix low visit is included in
+these counts. Suffix sums implement \eqref{eq:inverse} in $O(q)$ arithmetic
+per candle, and the peak inverse is constant-size. Retracing at most $N$
+records gives $O(NK)$ arithmetic operations. Neither the number of unit ticks
+in a leg nor their printing cost is bounded by this arithmetic statement.
+\end{proof}
+\begin{table}[htbp]\centering
+\caption{Local leg bounds. All positive-stop rows have $q\ge1$; the last
+waiting-to-active row also covers $q=0$.}\label{tab:legs}
+\begin{tabular}{lll}\toprule Source & Output & Legs at most\\\midrule
+$\A_a$ & $\A_{a+q}$ & $3q+3$\\
+$\A_a$ & $\W_{a+q-1}$ & $3q+1$\\
+$\A_a$ & $\D_{a+q-1}$ & $3q+2$\\
+$\W_b$ & $\W_{b+q}$ & $3q+2$\\
+$\W_b$ & $\D_{b+q}$ & $3q+3$\\
+$\W_b$ & $\A_{b+q+1}$ & $3q+4$\\
+Unchanged/surviving mode & Same count & $3$\\\bottomrule
+\end{tabular}\end{table}
+
+\section{Representation-specific lower bounds}\label{sec:lower}
+\subsection{An exact exit-allocation family}
+\begin{lemma}[Increasing-high embedding]\label{lem:embedding}
+Let $1\le a_1<\cdots<a_n<d$ and $E=d$. For any $K\ge1$, set
+\begin{equation}\label{eq:family}
+ B_1=(d-1,d+a_1,a_1,d+a_1),\qquad
+ B_t=(d+a_{t-1},d+a_t,a_t,d+a_t)\quad(t\ge2).
+\end{equation}
+The exact terminal $\D_K$ realised-profit support is
+\begin{equation}\label{eq:counts}
+ \left\{\sum_{t=1}^n c_ta_t-Kd:
+ c_t\in\N,\ \sum_{t=1}^n c_t=K\right\}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+The first open lies between its low and high since $a_1\le d-1$.
+Later opens are the preceding closes and lie between their new low and high,
+because $a_t<d$ and $a_{t-1}<a_t$. Thus the bars are valid and gapless.
+At any stop in candle $t$, its peak $M$ is at most $H_t=d+a_t$:
+all previous highs are smaller and current prices do not exceed $H_t$.
+Its execution $M-d$ must be at least $L_t=a_t$, forcing $M\ge H_t$.
+Hence every stop there has exactly peak $H_t$, exit $a_t$ and gain $a_t-d<0$.
+There is no non-losing early disable. A $\D_K$ outcome therefore has exactly
+$K$ exits, whose candle counts give \eqref{eq:counts}.
+
+Conversely fix any such counts, including zeros. In the first candle prefix
+$d-1,a_1,E,H_1$ visits the low before entering and leaves the first trade
+active. A later candle beginning before quota exhaustion is active at peak
+$H_{t-1}$ and stop $a_{t-1}$. If $c_t=0$, use $O_t,L_t,H_t$;
+$L_t=a_t>a_{t-1}$ avoids the inherited stop. If $c_t>0$, first visit
+$H_t$, then descend to $a_t$ for the first stop. Repeatedly ascend
+$a_t,E,H_t$ and descend again to $a_t$ for every additional assigned stop.
+Until the total reaches $K$, finish the candle by ascending through $E$ to
+$H_t$, obligatorily re-entering. At the $K$th exit disable and finish at
+$H_t$ without re-entry; later bars use arbitrary low/high traversals while
+disabled. This inductively maintains the asserted incoming active state.
+All assigned lows and highs are visited and all closes equal their highs.
+The construction permits arbitrarily many repetitions within one candle,
+but is finite for each finite $K$. It yields exactly \eqref{eq:counts}.
+\end{proof}
+
+\begin{theorem}[Matching connected-output lower bound]\label{thm:lower}
+For each fixed $K$, some $N$-candle instances require at least
+$\binom{N+K-1}{K}=\Omega_K(N^K)$ connected flat-profit intervals, hence
+at least as many pieces in the rectangular output language of
+\cref{sec:local}. This matches \cref{thm:global} in its $N$-exponent.
+\end{theorem}
+\begin{proof}
+Set $b_0=K+1$, $a_t=b_0^t$, and $E=d=b_0^{N+1}$ in
+\cref{lem:embedding}. Each count $0\le c_t\le K<b_0$ is a base-$b_0$
+digit. Distinct count vectors therefore yield distinct sums without carries.
+Both each $a_t$ and $Kd$ are multiples of $b_0$, so distinct realised
+profits differ by at least $b_0\ge2$. Each is an isolated integer connected
+component. There are $\binom{N+K-1}{K}$ weak compositions of $K$ into
+$N$ parts. An exact connected interval cannot contain two separated support
+points without adding an unattainable integer. Since a $\D_K$ rectangle
+is a flat-profit interval, the same lower bound applies to that output
+language. Price bit lengths are $O(N\log(K+1))$, so large numeric prices
+do not hide a unary encoding assumption.
+\end{proof}
+
+This lower bound is for explicit connected pieces. The short existential
+count-vector description \eqref{eq:counts} already shows why it cannot be
+a lower bound for all symbolic languages. Taking $N=K$ gives exponentially
+many connected pieces in a polynomial-length binary instance, but this alone
+does not prove NP-hardness of any decision problem.
+The match is only the $N$-exponent for each fixed $K$. No matching dependence
+on $K$ is asserted: the upper factor $4^K(K!)^3$ in
+\eqref{eq:jointarithmetic} is deliberately conservative. Neither the
+representation nor this algorithm is claimed globally optimal.
+
+\subsection{Rectangles versus axis-parallel segments at three entries}
+\begin{theorem}[A two-rectangle separation]\label{thm:separation}
+For $K=3$, $E=d\ge2$, and the single candle $(0,2d-1,0,d)$, the exact
+$\A_3$ support in $(h,R)$ is
+\begin{equation}\label{eq:separation}
+ \iv{d}{2d-2}\times\iv{-d-1}{-2}\quad\cup\quad
+ \{2d-1\}\times\iv{-2d}{-2}.
+\end{equation}
+It uses two rectangles, but every exact union of axis-parallel segments
+needs at least $d-1$ pieces. The latter is exponential in input bit length.
+\end{theorem}
+\begin{proof}
+Let $M_1,M_2$ be the first two stopped peaks. They lie in $\iv{d}{2d-1}$,
+$R=M_1+M_2-4d$, and $d\le h\le2d-1$. Waiting prices are below $E$,
+so $\max(M_1,M_2,h)=2d-1$. If $h=2d-1$, the two-peak sum fills
+$\iv{2d}{4d-2}$. If $h<2d-1$, one stopped peak must equal $2d-1$,
+giving sum interval $\iv{3d-1}{4d-2}$. These are precisely the displayed
+profit ranges.
+
+For a point of the first rectangle choose $M_1=2d-1$ and
+$M_2=R+4d-M_1$. For a point of the second choose
+$M_1=\max(d,R+4d-(2d-1))$ and $M_2=R+4d-M_1$. In both cases
+the selected peaks lie in $\iv{d}{2d-1}$ and have the required sum and
+maximum condition. The walk with waypoints
+$0,E,M_1,M_1-d,E,M_2,M_2-d,E,h,d$ has two losing exits, closes above
+the third stop, and attains the required OHLC. Thus every displayed pair
+is feasible.
+
+The $d-1$ points $(h,R)=(d+t,-d-1+t)$, $0\le t\le d-2$, belong to
+the first rectangle and have pairwise distinct coordinates. Each horizontal
+or vertical segment contains at most one. Thus at least $d-1$ segments are
+necessary. The two rectangles and candle use $O(\log d)$ bits.
+\end{proof}
+
+The bounding box of \eqref{eq:separation} is not exact: $(d,-2d)$ would
+require $M_1=M_2=h=d$, missing the observed high. The controller is therefore
+not described by one rectangular invariant per mode. Also the two-entry
+identity $\max(R+d+E,h)=G$ fails at three entries: for $E=d=3$ the
+walk $0,3,5,2,3,0,3$ ends $\A_3$ with $h=3,R=-4,G=5$.
+Equation~\eqref{eq:separation} is itself a constant-size disjunction of two
+axis-aligned polyhedra, and hence has a constant-size Presburger description
+with binary coefficients. The example separates segments from rectangles;
+it does not separate rectangles from general polyhedral or semilinear methods.
+
+\section{Exact-profit NP-hardness}\label{sec:hardness}
+\begin{lemma}[Arithmetic source problem]\label{lem:sourcehard}
+Given strictly increasing positive binary integers $a_1,\ldots,a_n$, binary
+$K\ge1$ and target $S$, deciding whether
+$\sum c_t=K$, $\sum c_ta_t=S$, $c_t\in\N$, is NP-complete even with
+$K=n/2$ and distinct denominations.
+\end{lemma}
+\begin{proof}
+Membership uses the $n$ binary counts $c_t\le K$ and two sum checks.
+For hardness start with positive 0/1 SUBSET SUM weights
+$w_0,\ldots,w_{m-1}$ and target $T\ge0$, a standard NP-complete problem
+\citep{Karp72}. Set
+\[
+ W=\max_i w_i,\quad B=m+1,\quad \eta=mW+T+1,
+\]
+\begin{equation}\label{eq:tags}
+ a_{i,0}=\eta B^i,\quad a_{i,1}=\eta B^i+w_i,\quad
+ K=m,\quad S'=\eta\sum_{i=0}^{m-1}B^i+T.
+\end{equation}
+These $n=2m$ positive denominations are strictly increasing in pair order:
+$w_i<\eta$ and $B\ge2$ give $a_{i,0}<a_{i,1}<a_{i+1,0}$.
+Any exactly-$m$ selection has low part
+$U=\sum_i c_{i,1}w_i\le mW<\eta$, and $T<\eta$. Equality to $S'$ forces,
+by quotient and remainder on division by $\eta$,
+\[
+ U=T,\qquad\sum_i(c_{i,0}+c_{i,1})B^i=\sum_i B^i.
+\]
+Each group count is at most $m<B$, so uniqueness of base-$B$ digits gives
+$c_{i,0}+c_{i,1}=1$ for every $i$. Hence the 1-choices form exactly a
+0/1 subset summing to $T$. Conversely every such subset chooses one member
+of each pair and satisfies \eqref{eq:tags}. Each generated integer has
+$O(m\log(m+1)+\log(mW+T+1))$ bits and is computed by polynomial binary
+arithmetic. This proves the reduction and $K=m=n/2$.
+\end{proof}
+
+\begin{theorem}[OHLC exact-profit hardness]\label{thm:hard}
+Exact terminal $\D_K$ profit membership is NP-hard, even for $E=d$ and
+the increasing-high family \eqref{eq:family}, with $K=N/2$.
+\end{theorem}
+\begin{proof}
+Given the arithmetic instance choose $d=a_n+1$, $E=d$, the $n=N$ candles
+of \cref{lem:embedding}, and $P=S-Kd$. That lemma is the required iff,
+including arbitrary same-candle repetition and irreversible disable.
+There are $O(n)$ price fields with $O(\log(a_n+1))$ bits. The target uses
+$O(\log(|S|+1)+\log(K+1)+\log(d+1))$ bits. No $K$-fold path or candle
+expansion occurs. Multiplication $Kd$ and the other integer operations are
+polynomial-time. Composition with \cref{lem:sourcehard} preserves $K=N/2$.
+\end{proof}
+
+The arithmetic technique is classical; the OHLC execution embedding is the
+controller-specific step. On this hard family the minimum and maximum
+$\D_K$ profits are simply $K(a_1-d)$ and $K(a_n-d)$. Exact membership
+hardness must therefore not be advertised as extremal-profit hardness.
+The quota $K=N/2$ is linear in the number of listed candles. Large binary
+quotas play no role in the hardness direction. The positional construction
+can produce numerical prices exponential in the source description, while
+their binary lengths remain polynomial. This is not a proof of strong
+NP-hardness; no complexity classification for unary prices and unrestricted
+binary quota is asserted here.
+
+\section{Compressed certificates for unrestricted binary quota}\label{sec:cert}
+The $3N+3K$ leg bound is not polynomial in $\log K$. In the single candle
+$(0,1,0,1)$ with $E=d=1$, realising $\D_K$ profit $-K$ needs $K$ losses,
+at least $2K$ ticks and order-$K$ monotone legs. With $K=2^m$ that is
+exponential in the binary quota length. A different certificate is needed.
+
+\begin{lemma}[Two adjacent values]\label{lem:average}
+For integers $m\ge1$ and nonempty integer interval $[\alpha,\beta]$, a sum $T$ of
+$m$ members is possible iff $m\alpha\le T\le m\beta$. It can be realised by at most
+two adjacent values. For $m=0$ use exactly $T=0$, even if the interval is empty.
+\end{lemma}
+\begin{proof}
+Necessity is immediate. Put $v=\lfloor T/m\rfloor$ and $r=T-mv$.
+Then $0\le r<m$; take $m-r$ copies of $v$ and $r$ copies of $v+1$.
+The bounds imply $\alpha\le v\le\beta$, and $r>0$ implies $v+1\le\beta$.
+Count and sum are correct, also for signed prices. The zero-count convention
+is the empty sum.
+\end{proof}
+
+\subsection{Instructions and their exact verification}
+The instruction $\Leg(y)$ denotes monotone unit interpolation to $y$.
+The instruction $\Loss(v,r)$ repeats $r$ times the cycle
+\begin{equation}\label{eq:cycle}
+ E-1\longrightarrow E\longrightarrow v\longrightarrow v-d\longrightarrow E-1.
+\end{equation}
+It is permitted only from $\W_j$ at price $E-1$, with
+\begin{equation}\label{eq:cycleguards}
+ r\ge1,\quad j+r<K,\quad E\le v\le E+d-1,\quad L\le v-d,\quad v\le H.
+\end{equation}
+Each repetition enters once and exits at $v-d<E$, returning waiting.
+After the block the state is $\W_{j+r}$, the price is $E-1$, and
+$R'=R+r(v-d-E)$. Its visited range is $[v-d,v]$. The strict quota guard
+leaves the final disabling trade outside this instruction.
+
+Legs also verify without tick expansion. An ascending waiting leg enters
+once iff it crosses $E$, ending at peak equal to its endpoint; an ascending
+active leg updates by max. A descending active leg exits iff its endpoint
+is at or below $h-d$ and its start is above $h-d$. Use the fill $h-d$ and
+the exact sign/quota rule; after a rearmed loss the remaining descent stays
+below $E$ and cannot re-enter. Other waiting or disabled legs have no
+execution. Zero-length legs process no touch. Endpoints give leg extrema;
+\eqref{eq:cycle} gives block extrema. Thus each instruction takes constantly
+many binary arithmetic operations, including one multiplication for a block.
+
+\begin{theorem}[Binary-size certificates]\label{thm:cert}
+Every attainable terminal state has an exact witness certificate of at most
+sixteen such instructions per candle. If
+$\kappa=\lceil\log_2(K+1)\rceil$, certificate size is $O(N(b+\kappa))$
+bits and deterministic verification is polynomial in binary input length.
+A conservative schoolbook bound is $O(N(b+\kappa)^2+\bsize(P))$ for
+target verification. In particular unrestricted binary-$K$ exact terminal
+$\D_K$ profit membership is in NP.
+\end{theorem}
+\begin{proof}
+Fix an original continuation through one candle from one particular incoming
+tuple. Keep its first stopped peak $f$, its last disabling stopped peak $g$
+when separate, and its exact output tuple. All unexceptional new losing
+stopped peaks lie in the common domain
+\begin{equation}\label{eq:common}
+ I=\iv{a_{\mathrm{stop}}}{U},\qquad a_{\mathrm{stop}}=\max(E,L+d),\quad U=\min(H,E+d-1).
+\end{equation}
+At the common anchor $E-1$ each such trade returns to the same
+waiting mode with its peak discarded. All of them precede any final
+disabling stop. For a live output retain a high assignment from
+\cref{thm:local}; if a later stopped trade supplies $H$, reserve one such
+peak $H$ separately. Preserve the count
+$m$ and sum $T$ of all remaining peaks. By \cref{lem:average} replace them
+by at most two adjacent peak values, giving at most two $\Loss$ blocks.
+The reserved high, if present, uses one additional block with repetition one.
+
+For a waiting source first use $O,L,E,f,f-d$. For an active source use
+$O,F_h(f),f-d$, with the same inherited-peak convention as in
+\cref{thm:local}; if the first trade supplies $H$, visit $H$ instead.
+If this first stop already disables, append $L,H,C$ and finish. Otherwise
+it is losing. Descend to $L$ while waiting. Whenever later trades occur,
+$H\ge E$ and $L\le f-d<E$, so $E-1\in[L,H]$; move there below entry.
+For convenience use the anchor also for a live waiting output with $H\ge E$.
+
+Execute the reserved-high block if needed and the at most two pooled blocks.
+They each start/end waiting at the anchor and have legal peak/stop ranges.
+They all precede the final disabling trade or a live output, so after all
+these closed trades the entry count is still below $K$. Hence every block
+satisfies the strict quota guard. Their profit sum equals the original sum
+minus their number times $\delta$.
+
+For a separate last disabling trade append $E,g,g-d,H,C$; its sign/count
+has the original disabling effect. For a waiting output append $C$; for
+an active output append $E,h',C$ with full \eqref{eq:finalactive} guards.
+If $H<E$, a positive-stop live continuation has only the first inherited
+trade and a waiting output. It needs no anchor or block: append $C$ after
+the low; its high can be visited before the first stop as in the local proof.
+
+The low is supplied before entry or after a loss/disable; $H$ is supplied
+by the designated phase or by a disabled tail. All prices lie in the candle,
+mandatory entries and each exit are exact, and active closing guards prevent
+extra stops. The construction preserves the complete outgoing tuple: count,
+mode, active peak and realised profit. No independence of different incoming
+registers is assumed. Apply this replacement sequentially across candles;
+the full boundary tuple agrees each time, proving composition for arbitrary
+incoming states.
+
+The waiting prefix through its first stop uses four legs, and its low/anchor
+add at most two. An active prefix is shorter. There are at most three block
+instructions and five suffix legs. The conservative sum $6+3+5=14$ is below
+the declared cap of sixteen. Single-stop disabling cases use at most seven
+legs, no-stop/absorbed cases at most four. Thus the cap is independent of
+$K,d$ and numeric price width.
+
+\paragraph{Three different instruction counts.}
+The construction just proved supplies a witness of length at most fourteen
+per candle, by the conservative budget of six prefix legs, three counted
+blocks and five suffix legs. The theorem retains sixteen as the permitted
+certificate-format cap, leaving two spare slots beyond that budget. They
+are not needed for extra executions: zero-length $\Leg(C)$ instructions at
+the close can fill spare slots without processing a new touch. The largest
+count \emph{observed} in the finite verification suite is thirteen. That is
+an experimental maximum, not a universal thirteen-instruction theorem.
+Neither fourteen nor sixteen is asserted minimal, and their difference is
+not an unaccounted part of the construction.
+
+The verifier starts $\W_0,R=0$, checks valid gapless input and per-candle
+instruction caps, replays the arithmetic instruction semantics, checks exact
+visited OHLC at every close, and accepts only the required terminal tuple.
+Every accepted list expands to a finite admissible unit-tick walk, proving
+soundness. The construction proves completeness. Price parameters lie in
+observed ranges, hence have $O(b)$ bits; repetition counts have $O(\kappa)$
+bits. Realised profit and intermediate products use $O(b+\kappa)$ bits
+because there are at most $K$ exits. There are $O(N)$ instructions and
+binary operations. Schoolbook multiplication gives the stated verification
+bound. This guesses and checks a certificate; it is not a deterministic
+polynomial-time procedure for finding one. For the decision language
+in \cref{thm:npcomplete} the verifier first validates the canonical
+instance and signed target. Each block count is checked against the
+remaining quota by binary arithmetic. Accepted partial executions have
+at most $K$ stops, each of magnitude $O(2^b)$ in profit, so intermediate
+cash uses $O(b+\kappa)$ bits. Reject an out-of-range encoded price or
+count before computing an instruction. A constant-size instruction tag
+and at most two binary fields per instruction suffice, and the physical
+certificate is exhausted exactly after the last bounded per-candle block.
+Accept precisely when the final mode is $\D_K$ and realised cash equals
+the target $P$. For the stated verification rate one can use
+sequential input tapes and keep only the current candle and state.
+The candle counter costs $O(N+\log(N+1))$ bit steps by amortised
+binary decrement. Unary length prefixes can be checked against their
+payloads with a work-tape tally, and the final integer comparison uses
+one linear scan of the target encoding. No loop ranges over a numeric
+price or over $K$.
+\end{proof}
+
+One repeated peak is insufficient. With $E=d=3$, candle $(2,4,0,4)$ and
+$K\ge6$, any sum of $K$ peaks in $\{3,4\}$ is feasible. Retaining first
+and last peaks but making all $K-2$ internal peaks equal permits only sums
+in $[3K,3K+2]\cup[4K-2,4K]$, missing feasible $3K+3$. The two adjacent
+values and the preserved remainder in \cref{lem:average} are necessary for
+this normalisation. Omitting the quota guard is also unsound: with
+$E=d=K=1$, the cycle $0,1,0$ ends disabled, not eligible.
+
+\begin{samepage}
+\begin{theorem}[Complexity classification]\label{thm:npcomplete}
+For the model of \cref{sec:model}, exact terminal $\D_K$ realised-profit
+membership is NP-complete when $K$, prices, $E,d$ and target $P$ are
+binary encoded and $K$ is unrestricted relative to $N$.
+\end{theorem}
+\begin{proof}
+NP-hardness is \cref{thm:hard}, already on the subclass $K=N/2$.
+NP membership is \cref{thm:cert}, with no bound on the numeric value of $K$.
+\end{proof}
+\end{samepage}
+If the numeric quota is polynomially bounded in input length, the leg bound
+in \cref{thm:legs} already gives a polynomial-size witness. Counted
+certificates extend membership to arbitrary binary quotas. They do not
+strengthen the hardness regime or create a separate hardness phenomenon.
+
+\section{A complete existential Presburger encoding}\label{sec:presburger}
+This encoding and the compressed certificate proof use the \emph{same local
+transition argument}. They are not independent mathematical validations.
+Once exactness and polynomial size are established, the known NP upper bound
+for existential linear integer arithmetic applies \citep[Section~5.1]{Haase18}.
+The direct verifier does not require a Presburger solver.
+
+Use one tuple $(\mu,j,h,R)$ per boundary; set dummy $h=0$ when flat.
+Boundary validity at known price $p$ means
+\begin{align*}
+ \mu=\W &: \quad 0\le j<K,\quad p<E,\quad h=0;\\
+ \mu=\A &: \quad 1\le j\le K,\quad h\ge E,\ h\ge p,\ p>h-d;\\
+ \mu=\D &: \quad 1\le j\le K,\quad h=0.
+\end{align*}
+Modes are encoded by three integer tags. Apply these conditions at both ends
+of each candle, join the full tuples at shared boundaries, set initial
+$(\W,0,0,0)$, and require final $(\D,K,0,P)$.
+
+\subsection{All no-stop and absorption branches}
+For a valid source at $O$ and valid target at $C$, the following disjunction
+is the complete zero-stop/absorbed part of the relation. Each row includes
+all register updates; there is no unstated appeal to another section.
+\begin{align}
+ \mu=\D:&\quad \mu'=\D,\ j'=j,\ h'=0,\ R'=R;\label{eq:PBabs}\\
+ \mu=\W,\ H<E:&\quad \mu'=\W,\ j'=j,\ h'=0,\ R'=R;\label{eq:PBwait}\\
+ \mu=\W,\ H\ge E,\ C>H-d:&\quad
+ \mu'=\A,\ j'=j+1,\ h'=H,\ R'=R;\label{eq:PBenter}\\
+ \mu=\A,\ L>h-d,\ C>h-d,\ C>H-d:&\quad
+ \mu'=\A,\ j'=j,\ R'=R,\ \mathsf{Max}(h,H,h').\label{eq:PBsurvive}
+\end{align}
+Here the purely linear formula
+\[
+ \mathsf{Max}(x,H,y)\equiv
+ (x\ge H\land y=x)\lor(x\le H\land y=H)
+\]
+encodes the maximum. Source validity supplies $j<K$ in
+\eqref{eq:PBenter}; target validity supplies the full active guard.
+Thus \eqref{eq:PBenter} includes $j+1\le K$, $H\ge\max(E,C)$ and
+$C>H-d$. The $C>h-d$ test in \eqref{eq:PBsurvive} is redundant given
+$C\ge L>h-d$, but is written explicitly.
+
+\subsection{Positive-stop branches with binary counts}
+Only sources $\A$ and $\W$ use these branches. Set $a=j$ for $\A$,
+$a=j+1$ for $\W$, and introduce $q\ge1$, $\ell=a+q-1\le K$.
+For this candle let $a_{\mathrm{stop}}=\max(E,L+d)$, $U=\min(H,E+d-1)$, $J=[a_{\mathrm{stop}},H]$.
+For an active source the first-peak relation is the linear formula
+\begin{equation}\label{eq:PBfirst}
+ f\in F\quad\Longleftrightarrow\quad
+ f\ge h\ \land\ f\ge L+d\ \land\ (f=h\ \lor\ f\le H).
+\end{equation}
+For a waiting source it is $a_{\mathrm{stop}}\le f\le H$. Write $F^-$ for additionally
+$f\le E+d-1$, $F^+$ for $f\ge E+d$, and analogously $J^+$.
+Define the exact aggregate relation
+\begin{equation}\label{eq:PBpool}
+ \Pool(m,T)\equiv(m=0\land T=0)\ \lor\
+ (m\ge1\land a_{\mathrm{stop}}\le U\land m a_{\mathrm{stop}}\le T\le mU).
+\end{equation}
+The candle endpoints $a_{\mathrm{stop}},U,\delta$ are input constants, so $m a_{\mathrm{stop}},mU,q\delta$
+are linear terms with binary coefficients, not products of unknowns.
+
+For live outputs use the following \emph{complete} alternatives:
+\begin{align}
+ \mathsf{WaitOut}(\ell):&\quad \ell<K,\ C<E,\quad
+ \mu'=\W,\ j'=\ell,\ h'=0;\label{eq:WaitOut}\\
+ \mathsf{ActOut}(\ell,h'):&\quad \ell<K,\ H\ge E,\quad
+ \mu'=\A,\ j'=\ell+1\le K,\nonumber\\[-2pt]
+ &\hspace{25mm}\max(E,C)\le h'\le\min(H,C+d-1).\label{eq:ActOut}
+\end{align}
+The max/min with input constants in \eqref{eq:ActOut} can simply be replaced
+by $h'\ge E$, $h'\ge C$, $h'\le H$, $h'\le C+d-1$.
+
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.17\textwidth}>{\raggedright\arraybackslash}p{0.78\textwidth}@{}}
+\caption{Complete positive-stop cases, in addition to source/target validity
+and $q\ge1$, $\ell=a+q-1\le K$. All fields not flat are displayed.}
+\label{tab:PBpositive}\\
+\toprule Case & Guards and target updates\\\midrule\endfirsthead
+\toprule Case & Guards and target updates (continued)\\\midrule\endhead
+One disabling stop &
+$q=1$; $f\in F$ if $\ell=K$, otherwise $f\in F^+$.
+$\mu'=\D$, $j'=\ell$, $h'=0$, $R'=R+f-\delta$.\\[6pt]
+Several stops, disabling &
+$q\ge2$; $f\in F^-$; $g\in J$ if $\ell=K$, otherwise $g\in J^+$;
+$\Pool(q-2,T)$.
+$\mu'=\D$, $j'=\ell$, $h'=0$, $R'=R+f+T+g-q\delta$.\\[6pt]
+Live; first stop supplies high &
+$\ell<K$; $f\in F^-$; $f\ge H$ for source $\A$, or $f=H$ for source
+$\W$; $\Pool(q-1,T)$.
+Require $\mathsf{WaitOut}(\ell)$ or $\mathsf{ActOut}(\ell,h')$.
+$R'=R+f+T-q\delta$.\\[6pt]
+Live; later stop supplies high &
+$\ell<K$, $q\ge2$; $f\in F^-$; $a_{\mathrm{stop}}\le H\le U$; $\Pool(q-2,T)$.
+Require $\mathsf{WaitOut}(\ell)$ or $\mathsf{ActOut}(\ell,h')$.
+$R'=R+f+H+T-q\delta$.\\[6pt]
+Final active trade supplies high &
+$\ell<K$; $f\in F^-$; $\Pool(q-1,T)$; \textbf{$H\ge E$};
+$\mu'=\A$, $j'=\ell+1\le K$, $h'=H$,
+$\max(E,C)\le h'\le\min(H,C+d-1)$, and $C>H-d$.
+$R'=R+f+T-q\delta$.\\
+\bottomrule
+\end{longtable}
+The final row explicitly includes $H\ge E$ and the full final-active
+conditions. In particular it cannot create a new active trade in a candle
+entirely below entry. If $H<E$, the only positive-stop live possibility is
+one inherited active trade stopping and ending waiting; the first-high row
+covers it. Empty peak domains eliminate all inappropriate new-trade cases.
+
+\begin{proposition}[Encoding size and correctness]\label{prop:encoding}
+The relation consisting of \eqref{eq:PBabs}--\eqref{eq:PBsurvive} and
+\cref{tab:PBpositive}, joined across candles, is exact and has polynomial
+binary size with $O(N)$ variables and atomic relations (up to constant-factor
+expansion of the displayed abbreviations).
+\end{proposition}
+\begin{proof}
+The no-stop rows are the point specialisation of \cref{thm:local}.
+For positive-stop rows the first and, when disabling, last peaks are
+exceptional. All remaining new losing peaks share \eqref{eq:common};
+\cref{lem:average} proves \eqref{eq:PBpool}. Reserving a high peak when
+needed gives exactly the five rows and their sum updates. The constructive
+proofs of \cref{thm:local,thm:cert} give both directions, including the
+$H<E$ inherited case and full active closing conditions. Joining complete
+boundary tuples preserves their correlations, so induction gives exactness.
+
+There are constantly many branches and parameters per candle, with no
+unrolling in $q$ or $K$. Equation~\eqref{eq:PBfirst}, clipping and
+\eqref{eq:PBpool} use only linear integer relations with binary input
+coefficients. Modes have finite tags; signed variables can be encoded as
+differences of nonnegative variables. Boolean case splitting remains local.
+The resulting existential formula has polynomial total binary length.
+Known existential Presburger/ILP NP membership therefore also yields the
+upper bound, conditional on this same proved local encoding. This is a
+reformulation of the argument, not an independent proof of local correctness.
+\end{proof}
+
+\input{OPTIMISATION.tex}
+
+\section{Computational evidence and reproducibility}\label{sec:verification}
+Computations are bounded falsification checks, not logical premises of any
+theorem. The accompanying archive contains checker sources, test
+configurations, recorded results, portable integrity checks and replay outputs. No market
+dataset, trading engine, optimiser or solver is required. Test scripts use
+Python~3.10 or later and the standard library; the consolidation replay used
+Python~3.14.3. Compiler and visual-QA tools are separate optional dependencies.
+
+The rectangle checker compares complete mode/count/peak/realised-profit sets
+at every prefix with a separately implemented whole-horizon finite tick
+graph. Extrema flags permit a boundary transition only after high/low visits
+and at the close. The graph reaches closure without a tick-length cutoff.
+Each represented point in each small rectangle, including overlapping pieces,
+has a backward-selected and replayed witness. The source-reduction checker
+uses another finite tick oracle and independently generated count witnesses.
+The compressed-certificate checker compares whole boundary sets, then checks
+arithmetic replay against expanded certificates and reconstructed oracle paths.
+Computational separation means different implementations of the stated
+semantics, not external validation of those semantics. Proof drafting,
+checker development and consistency review were AI-assisted; research use is
+disclosed here as part of the methods, with the extent stated in the declaration
+before the references. These tests do not validate exchange fill probabilities
+or a particular backtest engine.
+
+\begin{table}[htbp]\centering\small
+\caption{Recorded, reproduced finite checks. Counts refer to different test
+objects; rows must not be added as if they were disjoint experiments.}
+\label{tab:tests}
+\begin{tabularx}{\textwidth}{@{}lXr@{}}\toprule
+Suite & Object & Count\\\midrule
+Fixed-$K$ rectangles & Test instances & 10,396\\
+ & Prefix state-set comparisons & 28,896\\
+ & Piece-specific replay witnesses & 90,589\\
+Hardness family & Restricted-family instances & 448\\
+ & Ordinary arbitrary three-candle instances & 544\\
+ & Positional source-reduction instances & 972\\
+Binary-$K$ compression & Instances (234 have $K>N$) & 327\\
+ & Complete terminal tuples compared & 12,804\\
+ & Expanded/oracle witness pairs & 2,618\\
+ & Interval-sum identities & 30,150\\\bottomrule
+\end{tabularx}\end{table}
+
+The rectangle suite exhausts specified small one-/two-/three-candle grids
+for $K=1,2,3$, and adds 180 seeded longer cases with $K=3,4,5$.
+An additional two-entry reference suite is replayed (10,717 cases), with its
+source dependencies and supporting integrity manifests supplied in the archive.
+The hardness tests exhaust increasing weights from $\{1,\ldots,6\}$
+of lengths up to four, quotas up to four, and two distances; source tags
+are checked independently on all weights in $\{1,2,3\}^m$, $m\le4$, and
+targets through their total. The compression suite begins with exhaustive
+small one-/two-candle grids and adds seeded wider cases, inherited peaks,
+long tails and signed/large coordinate translations. Its largest observed
+per-candle instruction count is thirteen, below the proved cap of sixteen.
+Exact configurations and seeds are in the supplied JSON results and code.
+
+Large mixed-radix supports were checked symbolically against bounded sum sets,
+not universally by tick-oracle enumeration. A 201-bit quota and a separate
+very wide binary-price example each verify with seven compressed instructions;
+their expanded paths were not constructed. These demonstrate execution of
+the binary verifier on selected large parameters, not exhaustive large-input
+validation or runtime benchmarks for the symbolic theorem.
+
+A boundary-case regression records why the final-active-high guards matter:
+from $\A_1(h=2,R=0)$, $E=2,d=3,K=3$, candle $(1,1,-1,1)$ can stop
+and end waiting but cannot re-enter at $E$. A final-high formula lacking
+active admissibility could incorrectly suggest $h'=H=1<E$. The complete
+encoding rejects it. All four no-stop/absorption branches are written out
+above and covered by named regression checks. Fresh replay found no
+discrepancy in the preserved suites. Replay checks the documented finite configurations.
+
+\subsection{Extremal-profit and rounding checks}
+A separately implemented complete tick graph checks 1,242 extremal-profit
+instances, with 379,112 visited vertices, 479 cases having $K>N$ and
+989 with unreachable $\D_K$. All four answers agree with the weighted
+algorithm. Each of the 2,990 nonempty extrema has a reconstructed graph
+price witness and a separately selected oracle witness replayed through
+another controller implementation. Four 201-bit-quota cases, including
+a 161-bit entry/distance, match explicit analytic formulas and have checked
+shared witness DAGs; they are not expanded tick experiments.
+
+A targeted rounding audit contains 25 deterministic fixtures and 72,548
+complete tick-graph vertices. Both maps yield 50 reconstructed global
+executions with 126 prefix membership checks; 14 actually change terminal
+cash. They cover inherited $h=H+1$ and noncritical $h>H$, $H<E$,
+both clipping endpoints, signed prices, $d=1$, loss/non-loss boundaries,
+all high suppliers, absorption and flat/shared boundaries. A 23-candle
+strictly declining-high fixture has full tick closure and both rounded
+witnesses; its 375-vertex dense optimisation is skipped under a declared
+$V>120$ cap. The other 24 fixtures compare all extrema and replay
+86 nonempty extremal witnesses. Five fixtures have empty $\D_K$ support.
+Finite guard checks explicitly record that strict variable order can
+collapse while \eqref{eq:firstpointopt} survives.
+
+All these configurations are fixed; consolidation replays them without
+adding a research search. The archive contains original sources, recorded
+results, portable integrity adaptations, the mathematical dependency matrix
+and the insertion audit. Small-case agreement and selected huge-number
+checks are falsification evidence, not logical premises of the proofs.
+\paragraph{Hardness cross-check.}
+An independently written complete tick-state oracle compared the
+increasing-high family with all repeated-choice sums in 364 small
+instances. It also checked 79 composed subset-sum reductions, including
+20 negative instances. The oracle uses the tick controller and OHLC
+visit flags without a quotient based on the hardness formula. These are
+finite attempts to falsify the two directions of the reduction.
+
+\subsection{Formal artifact scope}\label{sec:artifact}
+The accompanying Lean development checks the critical-peak normalisation
+and the physical correspondence of the graph on gapless instances. It
+also checks exact-resource min/max semantics, conditional absence,
+intermediate width bounds and shared-witness properties. The root
+\texttt{Ohlc.Total.final\_arithmetic\_root} gives the counted arithmetic
+evaluation and four extrema with exact conditional absence.
+The companion composition theorem combines the value results,
+stored witnesses, codec and guarded verification with the recorded
+producer counters. The guarded verifier consumes physically backed
+fixed-width word arrays. Its scope differs from the arbitrary binary
+framing argument in \cref{thm:extrema}. The universal physical graph
+builder and the end-to-end machine execution remain unproved.
+The NP-completeness classification and the indexed-RAM cost analysis
+in this manuscript are mathematical proofs. The supplemental coverage
+table records the assumptions and precise conclusions of the checked roots.
+
+\section{Conclusion, scope and interpretation}\label{sec:limits}
+\subsection{Scope of the exact results}
+Rectangles improve on tick enumeration in binary price width for fixed $K$,
+and on segments for the family in \cref{thm:separation}. They are not asserted
+to dominate every symbolic reachability formalism. The matching lower bound
+applies only to explicit connected pieces. Counted certificates and existential
+formulas can be much smaller. NP-completeness for variable $K$ rules out a
+uniform polynomial-time exact-membership algorithm unless P=NP; it does not
+exclude polynomial-size formulas with computationally difficult membership.
+No strong NP-hardness or fine-grained lower bound is proved. For the stated
+extremal objectives, \cref{thm:extrema} gives a polynomial-time algorithm
+even when the quota is binary and unrestricted.
+
+The formal model is a restricted reachability and optimisation case study.
+The polynomial optimisation bound is a theoretical construction, not a
+production performance guarantee. A critical-peak graph can be much smaller
+than complete support precisely because it is permitted to omit interior
+profits; it cannot replace that support for arbitrary specification queries. Fixed entry and
+distance, unit-step gaplessness, additive gains and loss-only re-entry are
+used at identified proof steps. A price gap could bypass a stop level, so
+the identity ``exit equals peak minus $d$'' would require a different fill
+rule. An adaptive entry need not admit the common $E-1$ reset anchor or a
+single peak domain for new trades. Profitable re-entry would change the
+losing-peak clipping and live-state invariants. These identify dependencies
+of the present proofs, not impossibility or intractability theorems for
+relaxed models. Costs, queues, delays and fixed tick budgets are unanalysed.
+Feasible walks need not be probable market histories; practical use is limited
+to specification and feasibility checks for the stated execution conventions.
+
+\subsection{Contribution relative to established methods}
+Interval sums, rectangular disjunctions, positional encodings, counted
+schemas, endpoint abstractions, weighted paths and Presburger arithmetic
+are established techniques. The contribution
+candidate is their controller-specific realisation: exact local/cohort
+analysis and a polynomial critical-peak reduction. It is not a new general
+reachability or matrix-powering method. Existing Presburger theory supplies
+the NP upper bound after the exact encoding is proved. The financial
+scenario-optimisation results discussed in Section~1.1 provide a
+direct precedent for extremal payoff computation with finite event memory.
+The present graph construction resolves a carried numerical peak and
+accounts for a binary closed-trade quota before the optimisation is run.
+
+Originality is provisional and possible subsumption remains unresolved.
+
+\begin{samepage}
+\section*{Declaration of generative AI and AI-assisted technologies in the manuscript preparation process}
+\begingroup\raggedright\emergencystretch=1em
+OpenAI Codex/ChatGPT systems were used for mathematical exploration,
+proof drafting, verification-code generation, literature searches,
+consistency checks, exposition and typesetting. Critiques generated by
+Gemini, Grok, Claude and ChatGPT served as computational research aids.
+The four final critiques were context-exposed. These critiques do not
+constitute independent human peer review or formal mathematical certification. \Cref{sec:artifact} records the scope of the
+proof-assistant results. AI tools are not authors.
+\par\endgroup
+\end{samepage}
+\begingroup
+\small\raggedright
+\setlength{\bibsep}{2pt}
+\bibliographystyle{plainnat}
+\bibliography{REFERENCES}
+\endgroup
+\end{document}

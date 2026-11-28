@@ -1,0 +1,356 @@
+{
+  "counts": {
+    "cases": 10396,
+    "graph_states": 235037,
+    "prefix_sets": 28896,
+    "terminal_tuples_including_prefixes": 45463,
+    "piece_specific_witnesses": 90589
+  },
+  "maxima": {
+    "witness_legs": 44,
+    "rectangle_records": 846,
+    "source_updates": 1062
+  },
+  "exhaustive_blocks": [
+    {
+      "K": 1,
+      "N": 1,
+      "width": 0,
+      "cases": 2
+    },
+    {
+      "K": 1,
+      "N": 1,
+      "width": 1,
+      "cases": 18
+    },
+    {
+      "K": 1,
+      "N": 1,
+      "width": 2,
+      "cases": 72
+    },
+    {
+      "K": 1,
+      "N": 2,
+      "width": 0,
+      "cases": 2
+    },
+    {
+      "K": 1,
+      "N": 2,
+      "width": 1,
+      "cases": 72
+    },
+    {
+      "K": 1,
+      "N": 2,
+      "width": 2,
+      "cases": 808
+    },
+    {
+      "K": 1,
+      "N": 3,
+      "width": 0,
+      "cases": 2
+    },
+    {
+      "K": 1,
+      "N": 3,
+      "width": 1,
+      "cases": 234
+    },
+    {
+      "K": 2,
+      "N": 1,
+      "width": 0,
+      "cases": 2
+    },
+    {
+      "K": 2,
+      "N": 1,
+      "width": 1,
+      "cases": 18
+    },
+    {
+      "K": 2,
+      "N": 1,
+      "width": 2,
+      "cases": 72
+    },
+    {
+      "K": 2,
+      "N": 2,
+      "width": 0,
+      "cases": 2
+    },
+    {
+      "K": 2,
+      "N": 2,
+      "width": 1,
+      "cases": 72
+    },
+    {
+      "K": 2,
+      "N": 2,
+      "width": 2,
+      "cases": 808
+    },
+    {
+      "K": 2,
+      "N": 3,
+      "width": 0,
+      "cases": 2
+    },
+    {
+      "K": 2,
+      "N": 3,
+      "width": 1,
+      "cases": 234
+    },
+    {
+      "K": 3,
+      "N": 1,
+      "width": 0,
+      "cases": 2
+    },
+    {
+      "K": 3,
+      "N": 1,
+      "width": 1,
+      "cases": 18
+    },
+    {
+      "K": 3,
+      "N": 1,
+      "width": 2,
+      "cases": 72
+    },
+    {
+      "K": 3,
+      "N": 2,
+      "width": 0,
+      "cases": 2
+    },
+    {
+      "K": 3,
+      "N": 2,
+      "width": 1,
+      "cases": 72
+    },
+    {
+      "K": 3,
+      "N": 2,
+      "width": 2,
+      "cases": 808
+    },
+    {
+      "K": 3,
+      "N": 3,
+      "width": 0,
+      "cases": 2
+    },
+    {
+      "K": 3,
+      "N": 3,
+      "width": 1,
+      "cases": 234
+    },
+    {
+      "K": 3,
+      "N": 3,
+      "width": 2,
+      "cases": 6568
+    }
+  ],
+  "seeded_stress": {
+    "cases": 180,
+    "seed": 20261106,
+    "K": [
+      3,
+      4,
+      5
+    ],
+    "N": [
+      4,
+      12
+    ],
+    "width": [
+      2,
+      7
+    ]
+  },
+  "geometry_separation": [
+    {
+      "d": 2,
+      "A3_tuples": 5,
+      "necessary_segments_at_least": 1
+    },
+    {
+      "d": 3,
+      "A3_tuples": 11,
+      "necessary_segments_at_least": 2
+    },
+    {
+      "d": 4,
+      "A3_tuples": 19,
+      "necessary_segments_at_least": 3
+    },
+    {
+      "d": 5,
+      "A3_tuples": 29,
+      "necessary_segments_at_least": 4
+    },
+    {
+      "d": 6,
+      "A3_tuples": 41,
+      "necessary_segments_at_least": 5
+    },
+    {
+      "d": 7,
+      "A3_tuples": 55,
+      "necessary_segments_at_least": 6
+    },
+    {
+      "d": 8,
+      "A3_tuples": 71,
+      "necessary_segments_at_least": 7
+    },
+    {
+      "d": 9,
+      "A3_tuples": 89,
+      "necessary_segments_at_least": 8
+    },
+    {
+      "d": 10,
+      "A3_tuples": 109,
+      "necessary_segments_at_least": 9
+    }
+  ],
+  "fragmentation": [
+    {
+      "K": 2,
+      "N": 1,
+      "D_K_components": 1,
+      "oracle_checked": false,
+      "method": "symbolic identity and independent bounded sum set"
+    },
+    {
+      "K": 2,
+      "N": 2,
+      "D_K_components": 3,
+      "oracle_checked": false,
+      "method": "symbolic identity and independent bounded sum set"
+    },
+    {
+      "K": 2,
+      "N": 3,
+      "D_K_components": 6,
+      "oracle_checked": false,
+      "method": "symbolic identity and independent bounded sum set"
+    },
+    {
+      "K": 2,
+      "N": 4,
+      "D_K_components": 10,
+      "oracle_checked": false,
+      "method": "symbolic identity and independent bounded sum set"
+    },
+    {
+      "K": 3,
+      "N": 1,
+      "D_K_components": 1,
+      "oracle_checked": false,
+      "method": "symbolic identity and independent bounded sum set"
+    },
+    {
+      "K": 3,
+      "N": 2,
+      "D_K_components": 4,
+      "oracle_checked": false,
+      "method": "symbolic identity and independent bounded sum set"
+    },
+    {
+      "K": 3,
+      "N": 3,
+      "D_K_components": 10,
+      "oracle_checked": false,
+      "method": "symbolic identity and independent bounded sum set"
+    },
+    {
+      "K": 3,
+      "N": 4,
+      "D_K_components": 20,
+      "oracle_checked": false,
+      "method": "symbolic identity and independent bounded sum set"
+    },
+    {
+      "K": 4,
+      "N": 1,
+      "D_K_components": 1,
+      "oracle_checked": false,
+      "method": "symbolic identity and independent bounded sum set"
+    },
+    {
+      "K": 4,
+      "N": 2,
+      "D_K_components": 5,
+      "oracle_checked": false,
+      "method": "symbolic identity and independent bounded sum set"
+    },
+    {
+      "K": 4,
+      "N": 3,
+      "D_K_components": 15,
+      "oracle_checked": false,
+      "method": "symbolic identity and independent bounded sum set"
+    },
+    {
+      "K": 4,
+      "N": 4,
+      "D_K_components": 35,
+      "oracle_checked": false,
+      "method": "symbolic identity and independent bounded sum set"
+    }
+  ],
+  "counterexamples": {
+    "two_entry_L_identity_fails": [
+      "A",
+      3,
+      3,
+      -4
+    ],
+    "non_losing_exit_with_negative_total_profit": [
+      "D",
+      2,
+      null,
+      -2
+    ],
+    "W2_profit_not_unique": [
+      -4,
+      -3,
+      -2
+    ]
+  },
+  "named_cases": [
+    "same-bar repeated losses",
+    "inherited peak",
+    "non-losing exit while total profit is negative",
+    "overlapping repeated bars",
+    "long waiting gaps",
+    "flat boundary after entry"
+  ],
+  "K2_reproduction": {
+    "passed": true,
+    "counts": {
+      "cases": 10717,
+      "graph_states": 633963,
+      "prefix_comparisons": 36276,
+      "terminal_tuples_including_prefixes": 46544,
+      "symbolic_witness_checks": 51960,
+      "oracle_witness_checks": 46544,
+      "fixed_d_prefix_comparisons": 30296,
+      "fixed_d_witness_checks": 43752
+    }
+  }
+}

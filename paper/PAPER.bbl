@@ -1,0 +1,162 @@
+\begin{thebibliography}{20}
+\providecommand{\natexlab}[1]{#1}
+\providecommand{\url}[1]{\texttt{#1}}
+\expandafter\ifx\csname urlstyle\endcsname\relax
+  \providecommand{\doi}[1]{doi: #1}\else
+  \providecommand{\doi}{doi: \begingroup \urlstyle{rm}\Url}\fi
+
+\bibitem[Almagor et~al.(2026)Almagor, Jecker, Mazowiecki, Orlikowski, Purser,
+  and Sinclair-Banks]{AJMOPS26}
+Shaull Almagor, Isma{\"e}l Jecker, Filip Mazowiecki, {\L}ukasz Orlikowski,
+  David Purser, and Henry Sinclair-Banks.
+\newblock Representing one letter weighted automata over the tropical semiring.
+\newblock In \emph{37th International Conference on Concurrency Theory}, volume
+  391 of \emph{LIPIcs}, pages 10:1--10:20, 2026.
+\newblock \doi{10.4230/LIPIcs.CONCUR.2026.10}.
+\newblock URL \url{https://doi.org/10.4230/LIPIcs.CONCUR.2026.10}.
+
+\bibitem[Alon et~al.(1992)Alon, Galil, Margalit, and Naor]{AGMN92}
+Noga Alon, Zvi Galil, Oded Margalit, and Moni Naor.
+\newblock Witnesses for boolean matrix multiplication and for shortest paths.
+\newblock In \emph{Proceedings of the 33rd Annual Symposium on Foundations of
+  Computer Science}, pages 417--426, 1992.
+\newblock \doi{10.1109/SFCS.1992.267748}.
+\newblock URL \url{https://web.math.princeton.edu/~nalon/PDFS/witness1.pdf}.
+
+\bibitem[Bader(2019)]{Bader19}
+J{\"o}rg Bader.
+\newblock \emph{Incremental Time Models and Reformulations of Integer
+  Programs}.
+\newblock Doctoral thesis, no. 26354, ETH Zurich, 2019.
+\newblock URL
+  \url{https://www.research-collection.ethz.ch/server/api/core/bitstreams/2ee889fb-79fc-479c-a63d-34d433c8e92c/content}.
+
+\bibitem[Blondin et~al.(2021)Blondin, Haase, Mazowiecki, and Raskin]{BHMR21}
+Michael Blondin, Christoph Haase, Filip Mazowiecki, and Mikhail Raskin.
+\newblock Affine extensions of integer vector addition systems with states.
+\newblock \emph{Logical Methods in Computer Science}, 17\penalty0 (3):\penalty0
+  1:1--1:26, 2021.
+\newblock \doi{10.46298/lmcs-17(3:1)2021}.
+\newblock URL \url{https://arxiv.org/pdf/1909.12386}.
+
+\bibitem[Bouyer et~al.(2016)Bouyer, Colange, and Markey]{BCM16}
+Patricia Bouyer, Maximilien Colange, and Nicolas Markey.
+\newblock Symbolic optimal reachability in weighted timed automata.
+\newblock arXiv:1602.00481v1, 2016.
+\newblock URL \url{https://arxiv.org/abs/1602.00481}.
+
+\bibitem[Demri et~al.(2013)Demri, Dhar, and Sangnier]{DDS13}
+St{\'e}phane Demri, Amit~Kumar Dhar, and Arnaud Sangnier.
+\newblock Taming past {LTL} and flat counter systems.
+\newblock arXiv:1205.6584v2, 2013.
+\newblock URL \url{https://arxiv.org/abs/1205.6584v2}.
+\newblock Examined version dated 8 February 2013; first submitted 2012.
+
+\bibitem[Droste and N{\"u}rnberg(2026)]{DN26}
+Manfred Droste and Vitaly N{\"u}rnberg.
+\newblock Weighted automata and regular expressions for financial systems.
+\newblock arXiv:2604.17370v1, 2026.
+\newblock URL \url{https://arxiv.org/abs/2604.17370v1}.
+
+\bibitem[Ginsburg and Spanier(1966)]{GS66}
+Seymour Ginsburg and Edwin~H. Spanier.
+\newblock Semigroups, {Presburger} formulas, and languages.
+\newblock \emph{Pacific Journal of Mathematics}, 16\penalty0 (2):\penalty0
+  285--296, 1966.
+\newblock \doi{10.2140/pjm.1966.16.285}.
+\newblock URL \url{https://msp.org/pjm/1966/16-2/pjm-v16-n2-p09-p.pdf}.
+
+\bibitem[Haase(2018)]{Haase18}
+Christoph Haase.
+\newblock A survival guide to {Presburger} arithmetic.
+\newblock \emph{ACM SIGLOG News}, 5\penalty0 (3):\penalty0 67--82, 2018.
+\newblock \doi{10.1145/3242953.3242964}.
+\newblock URL
+  \url{https://www.cs.ox.ac.uk/people/christoph.haase/home/publication/haa-18/haa-18.pdf}.
+
+\bibitem[Haase and Halfon(2014)]{HH14}
+Christoph Haase and Simon Halfon.
+\newblock Integer vector addition systems with states.
+\newblock In \emph{Reachability Problems}, volume 8762 of \emph{LNCS}, pages
+  112--124. Springer, 2014.
+\newblock \doi{10.1007/978-3-319-11439-2_9}.
+\newblock URL
+  \url{https://www.cs.ox.ac.uk/people/christoph.haase/home/publication/hh-14/hh-14.pdf}.
+
+\bibitem[Haase et~al.(2009)Haase, Kreutzer, Ouaknine, and Worrell]{HKOW09}
+Christoph Haase, Stephan Kreutzer, Jo{\"e}l Ouaknine, and James Worrell.
+\newblock Reachability in succinct and parametric one-counter automata.
+\newblock In \emph{CONCUR 2009---Concurrency Theory}, volume 5710 of
+  \emph{LNCS}, pages 369--383. Springer, 2009.
+\newblock \doi{10.1007/978-3-642-04081-8_25}.
+\newblock URL
+  \url{https://www.cs.ox.ac.uk/people/christoph.haase/home/publication/hkow-09/hkow-09.pdf}.
+
+\bibitem[Imkeller and Rogers(2014)]{IR14}
+Nora Imkeller and L.~C.~G. Rogers.
+\newblock Trading to stops.
+\newblock \emph{SIAM Journal on Financial Mathematics}, 5\penalty0
+  (1):\penalty0 753--781, 2014.
+\newblock \doi{10.1137/130911706}.
+\newblock URL \url{https://doi.org/10.1137/130911706}.
+
+\bibitem[Karp(1972)]{Karp72}
+Richard~M. Karp.
+\newblock Reducibility among combinatorial problems.
+\newblock In Raymond~E. Miller and James~W. Thatcher, editors, \emph{Complexity
+  of Computer Computations}, pages 85--103. Plenum Press, New York, 1972.
+\newblock \doi{10.1007/978-1-4684-2001-2_9}.
+\newblock URL \url{https://www.cs.umd.edu/~gasarch/BLOGPAPERS/Karp.pdf}.
+\newblock Original paper examined in the author-introduced 2010 reprint.
+
+\bibitem[Kone\v{c}n\'y(2014)]{Konecny14}
+Filip Kone\v{c}n\'y.
+\newblock {PTIME} computation of transitive closures of octagonal relations.
+\newblock arXiv:1402.2102, 2014.
+\newblock URL \url{https://arxiv.org/abs/1402.2102}.
+
+\bibitem[L{\"o}w et~al.(2015)L{\"o}w, Maier-Paape, and Platen]{LMP15}
+Robert L{\"o}w, Stanislaus Maier-Paape, and Andreas Platen.
+\newblock Correctness of backtest engines.
+\newblock arXiv:1509.08248v1, 2015.
+\newblock URL \url{https://arxiv.org/abs/1509.08248}.
+
+\bibitem[Maier-Paape and Platen(2014)]{MP14}
+Stanislaus Maier-Paape and Andreas Platen.
+\newblock Backtest of trading systems on candle charts.
+\newblock arXiv:1412.5558v1, 2014.
+\newblock URL \url{https://arxiv.org/abs/1412.5558}.
+\newblock Examined preprint; arXiv also records IFTA Journal, pp. 10--17
+  (2016).
+
+\bibitem[Mohri(2009)]{Mohri09}
+Mehryar Mohri.
+\newblock Weighted automata algorithms.
+\newblock In Manfred Droste, Werner Kuich, and Heiko Vogler, editors,
+  \emph{Handbook of Weighted Automata}, pages 213--254. Springer, 2009.
+\newblock \doi{10.1007/978-3-642-01492-5_6}.
+\newblock URL \url{https://cs.nyu.edu/~mohri/pub/hwa.pdf}.
+
+\bibitem[N{\"u}rnberg(2026)]{Nuernberg26Memory}
+Vitaly N{\"u}rnberg.
+\newblock Scenario constraints with memory: A finite-state approach to
+  quantitative financial analysis.
+\newblock arXiv:2606.11223v1, 2026.
+\newblock URL \url{https://arxiv.org/abs/2606.11223v1}.
+
+\bibitem[Nyk{\"a}nen and Ukkonen(2002)]{NU02}
+Matti Nyk{\"a}nen and Esko Ukkonen.
+\newblock The exact path length problem.
+\newblock \emph{Journal of Algorithms}, 42\penalty0 (1):\penalty0 41--53, 2002.
+\newblock \doi{10.1006/jagm.2001.1201}.
+\newblock URL \url{https://doi.org/10.1006/jagm.2001.1201}.
+
+\bibitem[Seki et~al.(2021)Seki, Yoshimura, and Takata]{SYT21}
+Hiroyuki Seki, Reo Yoshimura, and Yoshiaki Takata.
+\newblock Optimal run problem for weighted register automata.
+\newblock \emph{Theoretical Computer Science}, 850:\penalty0 185--201, 2021.
+\newblock \doi{10.1016/j.tcs.2020.11.003}.
+\newblock URL
+  \url{https://www.sciencedirect.com/science/article/pii/S0304397520306368}.
+
+\end{thebibliography}

@@ -1,0 +1,81 @@
+{
+  "unified_source_archive_sha256": "e6a97a96ed316114e7bcfa287e90852d1cb6055d5e80a4a60bd3e3332bb0c12a",
+  "scripts": {
+    "suite/run_unified.py": {
+      "original_sha256": "debc14a3dba5958d8848945bf8e74b5566aeecd231319a57efd665efabc80d1a",
+      "packaged_sha256": "81a3b606a7a23cacd02f80ac9879a3ee2858a45964210dd53b0df8538be18a2e",
+      "identical": false
+    },
+    "suite/reference/run_all.py": {
+      "original_sha256": "cdf7e9ee29faba8c02b37a0a40d7665e50a14b53227eabad5966054e11edc5f8",
+      "packaged_sha256": "59b609d136578429c0134388d3a98e14fdf9d0bea4dc7b6c3f2a4a022b0e0381",
+      "identical": false
+    },
+    "suite/reference/run_revision.py": {
+      "original_sha256": "955dac188a63b8034ba4deac465a89fb62be557f1cb3f805d26b8a0aaa5dc226",
+      "packaged_sha256": "955dac188a63b8034ba4deac465a89fb62be557f1cb3f805d26b8a0aaa5dc226",
+      "identical": true
+    },
+    "suite/reference/audit_regressions.py": {
+      "original_sha256": "751e522e39522fc1dc44c4757d0a991449834d54bf4b3cb11c439a7f3a262c80",
+      "packaged_sha256": "751e522e39522fc1dc44c4757d0a991449834d54bf4b3cb11c439a7f3a262c80",
+      "identical": true
+    },
+    "suite/reference/frozen/arbitrary-candle-2026-11-02/verify_phase3.py": {
+      "original_sha256": "eabfb42c6847f935319f4b34d982e18c1abbb0876627b10ed4d6cb0cc1207d5b",
+      "packaged_sha256": "2e1e0066339a05319b47eff9879062bc0dcce2460133913d467a2ff6c6746fe0",
+      "identical": false
+    },
+    "suite/reference/frozen/novelty-audit-2026-10-29/two-candle-test/validate.py": {
+      "original_sha256": "8ae83b89578bbcab4df7fff35fbf97550e9f4e40bed6abbf52cda4d4a8877375",
+      "packaged_sha256": "8ae83b89578bbcab4df7fff35fbf97550e9f4e40bed6abbf52cda4d4a8877375",
+      "identical": true
+    },
+    "suite/reference/frozen/phase6-multi-entry-2026-11-02/verify.py": {
+      "original_sha256": "03b402c72fdddddf69180603e088ea7aeba6f4562006d11b4658cd3e7d42f93b",
+      "packaged_sha256": "03b402c72fdddddf69180603e088ea7aeba6f4562006d11b4658cd3e7d42f93b",
+      "identical": true
+    },
+    "suite/reference/frozen/phase6-1-hardness-2026-11-02/verify.py": {
+      "original_sha256": "81c70e532b8b1c123ba72ff549608fad1530031073324b9c7a2683bfadf821c2",
+      "packaged_sha256": "81c70e532b8b1c123ba72ff549608fad1530031073324b9c7a2683bfadf821c2",
+      "identical": true
+    },
+    "suite/reference/frozen/phase6-2-binary-k-2026-11-02/verify.py": {
+      "original_sha256": "1e3877970bc849b47164b39a8b36bd7b62d9c6a977c92e413eed77cfd9cbe521",
+      "packaged_sha256": "1e3877970bc849b47164b39a8b36bd7b62d9c6a977c92e413eed77cfd9cbe521",
+      "identical": true
+    },
+    "suite/phase8-extremal-profit-2026-11-03/extrema.py": {
+      "original_sha256": "efd03b5a10d4eff1773d78cccb38249520387a42b842c61361091a093a4186e4",
+      "packaged_sha256": "efd03b5a10d4eff1773d78cccb38249520387a42b842c61361091a093a4186e4",
+      "identical": true
+    },
+    "suite/phase8-extremal-profit-2026-11-03/verify.py": {
+      "original_sha256": "30e53615306e7e3b0814dfa7fd6f8dbfc7425b0cfea78676364e56c93f9fc411",
+      "packaged_sha256": "30e53615306e7e3b0814dfa7fd6f8dbfc7425b0cfea78676364e56c93f9fc411",
+      "identical": true
+    },
+    "suite/phase8r-rounding-audit-2026-11-03/frozen_extrema.py": {
+      "original_sha256": "efd03b5a10d4eff1773d78cccb38249520387a42b842c61361091a093a4186e4",
+      "packaged_sha256": "efd03b5a10d4eff1773d78cccb38249520387a42b842c61361091a093a4186e4",
+      "identical": true
+    },
+    "suite/phase8r-rounding-audit-2026-11-03/verify_audit.py": {
+      "original_sha256": "0b75286874982dea51e9d9f0ca46b2fe83b48805baeab1340c7623e52eca0eef",
+      "packaged_sha256": "0b75286874982dea51e9d9f0ca46b2fe83b48805baeab1340c7623e52eca0eef",
+      "identical": true
+    },
+    "np_oracle.py": {
+      "original_sha256": "edf9186e52404ce2adb9046d80b38d78060009f1f07cd8e67cf30a76f949b689",
+      "packaged_sha256": "edf9186e52404ce2adb9046d80b38d78060009f1f07cd8e67cf30a76f949b689",
+      "identical": true
+    },
+    "check_admissibility.py": {
+      "original_sha256": "758a860b907979633878ccd99f8a6cdcdd3300848cbf33dc336fc2d77d350d49",
+      "packaged_sha256": "758a860b907979633878ccd99f8a6cdcdd3300848cbf33dc336fc2d77d350d49",
+      "identical": true
+    }
+  },
+  "changes": "Packaging adapter and preservation-only scope reduced to included code. Mathematical algorithms and test configurations unchanged."
+}

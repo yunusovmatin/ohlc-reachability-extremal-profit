@@ -1,0 +1,143 @@
+name = "ohlc_release"
+version = "1.0.0"
+defaultTargets = ["ReleaseAudit"]
+
+[[lean_lib]]
+name = "CanonicalProducer"
+moreLeanArgs = ["-s", "131072"]
+
+[[lean_lib]]
+name = "ChargedGraph"
+moreLeanArgs = ["-s", "131072"]
+
+[[lean_lib]]
+name = "ChargedProducer"
+moreLeanArgs = ["-s", "131072"]
+
+[[lean_lib]]
+name = "CompleteVerifier"
+moreLeanArgs = ["-s", "131072"]
+
+[[lean_lib]]
+name = "Continuation"
+moreLeanArgs = ["-s", "131072"]
+
+[[lean_lib]]
+name = "Final93"
+moreLeanArgs = ["-s", "131072"]
+
+[[lean_lib]]
+name = "Gate5"
+moreLeanArgs = ["-s", "131072"]
+
+[[lean_lib]]
+name = "GuardedVerifier"
+moreLeanArgs = ["-s", "131072"]
+
+[[lean_lib]]
+name = "MatrixStore"
+moreLeanArgs = ["-s", "131072"]
+
+[[lean_lib]]
+name = "Milestone1"
+moreLeanArgs = ["-s", "131072"]
+
+[[lean_lib]]
+name = "NodePass"
+moreLeanArgs = ["-s", "131072"]
+
+[[lean_lib]]
+name = "Ohlc"
+moreLeanArgs = ["-s", "131072"]
+
+[[lean_lib]]
+name = "OperationalBridge"
+moreLeanArgs = ["-s", "131072"]
+
+[[lean_lib]]
+name = "ParserRepair"
+moreLeanArgs = ["-s", "131072"]
+
+[[lean_lib]]
+name = "PostShape"
+moreLeanArgs = ["-s", "131072"]
+
+[[lean_lib]]
+name = "PowerStore"
+moreLeanArgs = ["-s", "131072"]
+
+[[lean_lib]]
+name = "Preparation1A"
+moreLeanArgs = ["-s", "131072"]
+
+[[lean_lib]]
+name = "ProvenanceB"
+moreLeanArgs = ["-s", "131072"]
+
+[[lean_lib]]
+name = "ProvenancePass"
+moreLeanArgs = ["-s", "131072"]
+
+[[lean_lib]]
+name = "RankedStore"
+moreLeanArgs = ["-s", "131072"]
+
+[[lean_lib]]
+name = "RawFilter"
+moreLeanArgs = ["-s", "131072"]
+
+[[lean_lib]]
+name = "RecordStore"
+moreLeanArgs = ["-s", "131072"]
+
+[[lean_lib]]
+name = "ReleaseAudit"
+moreLeanArgs = ["-s", "131072"]
+
+[[lean_lib]]
+name = "SingleQuery"
+moreLeanArgs = ["-s", "131072"]
+
+[[lean_lib]]
+name = "StoredKeys"
+moreLeanArgs = ["-s", "131072"]
+
+[[lean_lib]]
+name = "StoredNodes"
+moreLeanArgs = ["-s", "131072"]
+
+[[lean_lib]]
+name = "StoredPreparation"
+moreLeanArgs = ["-s", "131072"]
+
+[[lean_lib]]
+name = "TenStore"
+moreLeanArgs = ["-s", "131072"]
+
+[[lean_lib]]
+name = "WitnessCertificate"
+moreLeanArgs = ["-s", "131072"]
+
+[[lean_lib]]
+name = "WitnessConstruction"
+moreLeanArgs = ["-s", "131072"]
+
+[[lean_lib]]
+name = "WitnessDag"
+moreLeanArgs = ["-s", "131072"]
+
+[[lean_lib]]
+name = "WitnessFinish"
+moreLeanArgs = ["-s", "131072"]
+
+[[lean_lib]]
+name = "WitnessIntegration"
+moreLeanArgs = ["-s", "131072"]
+
+[[lean_lib]]
+name = "WitnessSchedule"
+moreLeanArgs = ["-s", "131072"]
+
+[[lean_lib]]
+name = "WitnessVerifier"
+moreLeanArgs = ["-s", "131072"]
