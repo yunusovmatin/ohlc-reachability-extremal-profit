@@ -3,6 +3,10 @@ message: "If you use this artifact, cite the software or the accompanying prepri
 title: "Exact OHLC Reachability and Extremal Profit for a Multi-Entry Trailing-Stop Controller — reproducibility artifact"
 type: software
 version: "1.0"
+date-released: "2026-11-28"
+doi: "10.5281/zenodo.24632131"
+repository-code: "https://github.com/yunusovmatin/ohlc-reachability-extremal-profit"
+url: "https://zenodo.org/records/24632131"
 license: MIT
 authors:
   - family-names: "Yunusov"
@@ -22,4 +26,11 @@ preferred-citation:
       given-names: "Matin"
       affiliation: "Independent researcher"
   year: 2026
-  notes: "Independent research preprint, version 1.0."
+  version: "1.0"
+  date-published: "2026-11-28"
+  publisher:
+    name: Zenodo
+  doi: "10.5281/zenodo.24632131"
+  url: "https://zenodo.org/records/24632131"
+  license: CC-BY-4.0
+  notes: "Independent research preprint."

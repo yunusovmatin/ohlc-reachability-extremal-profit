@@ -56,8 +56,8 @@ See [reproducibility instructions](REPRODUCIBILITY.md) for complete commands, ex
 
 ## Citation and licensing
 
-Yunusov, M. (2026). *Exact OHLC Reachability and Extremal Profit for a Multi-Entry Trailing-Stop Controller*. Independent research preprint, version 1.0.
+Yunusov, M. (2026). *Exact OHLC Reachability and Extremal Profit for a Multi-Entry Trailing-Stop Controller* (Version 1.0) [Preprint]. Zenodo. [10.5281/zenodo.24632131](https://doi.org/10.5281/zenodo.24632131).
 
-Use [CITATION.cff](CITATION.cff) to cite the artifact. The planned repository is [yunusovmatin/ohlc-reachability-extremal-profit](https://github.com/yunusovmatin/ohlc-reachability-extremal-profit). The manuscript version date is 28 November 2026. A public release date and permanent identifiers are pending.
+Version 1.0 was published on Zenodo on 28 November 2026. The [Zenodo record](https://zenodo.org/records/24632131) contains the preprint and reproducibility archive. Use the version DOI above for this release or the [all-versions DOI](https://doi.org/10.5281/zenodo.24632130) to find the available versions. See [CITATION.cff](CITATION.cff) and the [GitHub v1.0 release](https://github.com/yunusovmatin/ohlc-reachability-extremal-profit/releases/tag/v1.0).
 
 The paper discloses substantial AI assistance in research, proofs, code and writing. See the [license notice](LICENSE.md) for the MIT software and CC BY 4.0 scholarly text scopes.
